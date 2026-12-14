@@ -44,7 +44,7 @@ export const REPUBLISH_MISSING =
  * alone in a red box). What the publish will do, then each page's own question (Flask's): the
  * Submitted page's report was published before; report history's was published before (in Xero,
  * or edited since) or is partly published (only what's missing is sent). "Published before" names
- * when (`republishedBefore`, owner 2026-12-01). Cancel / Confirm; Escape and the backdrop cancel.
+ * when (`republishedBefore`, owner 2026-12-01). Cancel / Confirm; Escape cancels.
  */
 export function RepublishModal({
   place,

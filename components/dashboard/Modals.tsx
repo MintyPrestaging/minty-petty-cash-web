@@ -45,21 +45,19 @@ const NOTE_ICON = (tone: string) => (
 /**
  * Flask's modal frame: a half-black backdrop over the phone card (`absolute inset-0`, not the
  * whole window) with a white panel - 384px, 448px from 640px up, at most 90% / 80% of the height.
- * `onBackdrop` closes on a click outside the panel, as "Before You Start" does; Escape closes too
- * when there is a way to close.
+ * A click outside the panel never closes it (the user, 2026-12-14); Escape closes it when there
+ * is a way to close.
  */
 function Frame({
   title,
   z,
   onClose,
-  onBackdrop,
   narrow = false,
   children,
 }: {
   title: string;
   z: "z-30" | "z-50";
   onClose?: () => void;
-  onBackdrop?: () => void;
   narrow?: boolean;
   children: ReactNode;
 }) {
@@ -75,12 +73,7 @@ function Frame({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div
-      className={`absolute inset-0 ${z} flex items-center justify-center bg-flask-scrim p-4`}
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onBackdrop?.();
-      }}
-    >
+    <div className={`absolute inset-0 ${z} flex items-center justify-center bg-flask-scrim p-4`}>
       <div
         ref={panel}
         role="dialog"
@@ -158,13 +151,7 @@ export function BeforeYouStartModal({
   );
 
   return (
-    <Frame
-      title="Before You Start"
-      z="z-30"
-      onClose={onClose}
-      onBackdrop={onClose}
-      narrow={choice === "change"}
-    >
+    <Frame title="Before You Start" z="z-30" onClose={onClose} narrow={choice === "change"}>
       <div className="mb-6">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-flask-gray-900">Before You Start</h2>

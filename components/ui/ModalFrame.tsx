@@ -5,7 +5,7 @@
 
 /**
  * Every portal modal's frame: the page blurred behind a pale backdrop, and one card over it.
- * Escape and a click on the backdrop close it through `onDismiss` - unless `busy`, when nothing
+ * Escape closes it through `onDismiss` (a click on the backdrop never does - the user, 2026-12-14) - unless `busy`, when nothing
  * closes it, because what the card is doing (a charge, a move) must not be abandoned mid-way.
  *
  * Extracted from `ConfirmDialog` (Figma 04-G / section 06) so a modal without a Minty in the
@@ -20,7 +20,6 @@ export function ModalFrame({
   labelledBy,
   busy,
   onDismiss,
-  dismissLabel = "Go back",
   className,
   children,
 }: {
@@ -28,8 +27,6 @@ export function ModalFrame({
   labelledBy: string;
   busy: boolean;
   onDismiss: () => void;
-  /** What the backdrop button says to a screen reader. */
-  dismissLabel?: string;
   className: string;
   children: ReactNode;
 }) {
@@ -43,13 +40,7 @@ export function ModalFrame({
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4">
-      <button
-        type="button"
-        aria-label={dismissLabel}
-        onClick={onDismiss}
-        disabled={busy}
-        className="absolute inset-0 cursor-default bg-flask-white/60 backdrop-blur-[3px]"
-      />
+      <div aria-hidden="true" className="absolute inset-0 bg-flask-white/60 backdrop-blur-[3px]" />
       <div
         role="dialog"
         aria-modal="true"

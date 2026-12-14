@@ -103,12 +103,7 @@ export function Modal({
     return () => document.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div
-      className="absolute inset-0 z-50 flex items-center justify-center bg-flask-scrim p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
+    <div className="absolute inset-0 z-50 flex items-center justify-center bg-flask-scrim p-4">
       <div
         ref={panel}
         role="dialog"
