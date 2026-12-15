@@ -81,6 +81,8 @@ const PAGER_LINK = `${PAGER} text-flask-gray-700 hover:bg-flask-hover transition
 const TALLER = "relative before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']";
 const MENU_ITEM =
   "w-full px-4 py-3 hover:bg-flask-hover transition-colors cursor-pointer flex items-center text-flask-gray-600 text-left";
+/** Delete in red (the palette's danger), as the report view's Delete Report button. */
+const MENU_ITEM_DANGER = MENU_ITEM.replace("text-flask-gray-600", "text-flask-danger");
 
 /**
  * Report history - a pixel-faithful port of Flask's ORIGINAL `report_history/report_history.html`
@@ -785,7 +787,7 @@ function HistoryEntry({
                           role="menuitem"
                           title="Delete Report"
                           onClick={onDelete}
-                          className={MENU_ITEM}
+                          className={MENU_ITEM_DANGER}
                         >
                           <span className="text-sm font-medium">Delete</span>
                         </button>
