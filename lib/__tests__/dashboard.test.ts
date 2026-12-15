@@ -448,6 +448,15 @@ describe("the progress steps", () => {
     const steps = stepStates({ current_section: null, completed_sections: ["opening"] });
     expect(steps[1]).toMatchObject({ state: "next", open: true });
   });
+
+  it("opens every done step of a reopened report, even with Opening not done (2026-12-15)", () => {
+    const steps = stepStates(
+      { current_section: "opening", completed_sections: ["sales", "expenses", "deposit"] },
+      "opening",
+    );
+    expect(steps.map((s) => s.open)).toEqual([true, true, true, true, true, false]);
+    expect(steps[4]).toMatchObject({ key: "cash_count", state: "next" });
+  });
 });
 
 describe("the progress steps on a wizard page", () => {

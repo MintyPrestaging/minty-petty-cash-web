@@ -233,7 +233,7 @@ This is Flask's `report/opening.html`, at Flask's own address for it. It is buil
 What it keeps from Flask:
 
 - **The report header:** the "14 OCT" date pill, the initials and the Draft badge.
-- **The stepper.** The page is the current step; links follow the draft.
+- **The stepper.** The page is the current step; links follow the draft. A step opens when the step before it is done or when it is done itself (2026-12-15), so a reopened report (Edit report) moves between Opening and Cash Count with no save; Ending opens once Cash Count is saved again.
 - **Unsaved changes (owner, 2026-11-17; Figma 515:597, B):** on every wizard step (Opening, Sales, Expenses, Bank Deposit, Cash Count), input not saved yet makes every way out - the stepper, the header's Back, the menu's links, the browser's Back - ask "Leave without saving?" in the page (`components/report/StepLeave.tsx` `useStepLeave`, minty-web's `LeaveDialog` over `@minty/shared/leaveGuard`), in place of Flask's stepper-only toast. Go Back stays with the typing; Discard changes goes on. Save & Next and Save & Exit save first and never ask "Leave without saving?" - on Expenses they are hidden while a card is open (below); a reload or a closed tab leaves without asking.
 - **The balances:** the illustration, then Starting Cash Balance, Cash Till Balance and Safebox.
 - **"Addition to Cash Drawer".** Every money field here uses `@minty/shared/amountInput` (owner, 2026-10-26): the commas appear as you type, the caret stays on its digit, and leaving the field pads the places ("1,234.5" → "1,234.50"). A 12th whole digit, a third place or a letter is refused, not cut. `lib/currencyInput.ts` keeps only `parseMoney` (an empty field is 0).

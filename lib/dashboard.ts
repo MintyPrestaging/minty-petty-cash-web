@@ -350,8 +350,11 @@ export function stepStates(
           : previousDone
             ? "next"
             : "locked";
+    // a done step opens too, so a reopened report moves between its saved steps without a save
     const open =
-      i === 0 ? done.has("opening") || progress.current_section === "opening" : previousDone;
+      i === 0
+        ? done.has("opening") || progress.current_section === "opening"
+        : previousDone || done.has(step.key);
     return { ...step, state, open };
   });
 }
