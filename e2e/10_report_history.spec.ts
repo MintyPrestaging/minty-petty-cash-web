@@ -203,14 +203,15 @@ const menu = async (page: Page, id: string) => {
 };
 
 for (const width of [360, 768, 1440]) {
-  test(`at ${width}px a published row names who submitted and who published it, inside the page`, async ({
+  test(`at ${width}px a published row names who submitted it, inside the page`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });
     await open(page);
     const published = entry(page, PUBLISHED);
     await expect(published.getByText("Submitted by Tess")).toBeVisible();
-    await expect(published.getByText("Published by Sam")).toBeVisible();
+    // the publisher is hidden for now (2026-12-16), though the API still names them
+    await expect(published.getByText(/Published by/)).toHaveCount(0);
     await expectNoHorizontalScroll(page);
   });
 }
@@ -251,7 +252,7 @@ test("the header, the date filter and the list: each day, its figures, badge, ti
   // published: the time it went to Xero, in Hong Kong
   await expect(published.getByText("12 Oct 2026 00:30")).toBeVisible();
   await expect(published.getByText("Submitted by Tess")).toBeVisible();
-  await expect(published.getByText("Published by Sam")).toBeVisible();
+  await expect(published.getByText(/Published by/)).toHaveCount(0);
 
   const failed = entry(page, FAILED);
   await expect(failed.getByText("SAT", { exact: true })).toBeVisible();

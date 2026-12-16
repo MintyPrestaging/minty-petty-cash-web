@@ -267,15 +267,13 @@ export function attemptLabel(attempt: PublishAttempt): "Published" | "Publish fa
 }
 
 /**
- * The names under the time: "Submitted by Tess", then "Published by Sam" once it is in Xero; a
- * draft keeps "by Tess" (who started it). A name the API does not know is left out.
+ * The names under the time: "Submitted by Tess"; a draft keeps "by Tess" (who started it). A
+ * name the API does not know is left out. "Published by" is hidden for now (2026-12-16) while who
+ * a publish is recorded under is investigated; the API still sends `published_by`.
  */
 export function historyPeople(row: HistoryRow): string[] {
   if (row.status === "draft") return row.submitted_by ? [`by ${row.submitted_by}`] : [];
-  const lines = row.submitted_by ? [`Submitted by ${row.submitted_by}`] : [];
-  if (historyBadge(row) === "Published" && row.published_by)
-    lines.push(`Published by ${row.published_by}`);
-  return lines;
+  return row.submitted_by ? [`Submitted by ${row.submitted_by}`] : [];
 }
 
 /**

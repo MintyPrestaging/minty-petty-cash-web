@@ -51,11 +51,10 @@ const row = (over: Partial<HistoryRow> = {}): HistoryRow => ({
 });
 
 describe("who submitted and who published a row", () => {
-  it("names the submitter, and the publisher once it is in Xero", () => {
+  it("names the submitter; the publisher is hidden for now (2026-12-16)", () => {
     expect(historyPeople(row())).toEqual(["Submitted by Tess"]);
     expect(historyPeople(row({ status_label: "Published to Xero", published_by: "Sam" }))).toEqual([
       "Submitted by Tess",
-      "Published by Sam",
     ]);
   });
 
