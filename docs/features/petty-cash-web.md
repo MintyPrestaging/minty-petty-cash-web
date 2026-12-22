@@ -1,10 +1,9 @@
 # minty-petty-cash-web - the app, its sign-in and its backends
 
-Petty Cash's own front end (Next.js 16, Tailwind v4, port **3010**). It is replacing the Petty Cash pages in Minty (the Flask app) and redesigning them to the owner's guidelines (Parts 13-15, `Minty/docs/design/`).
+Petty Cash's own front end (Next.js 16, Tailwind v4, port **3010**). It replaced the Petty Cash pages of Minty (the Flask app, retired 2026-11-06), redesigned to the owner's guidelines (`Minty/docs/design/`).
 
-- `main` is the Flask look and production (`pettycash.dailyminty.com`, from the Step 5 apply).
-- `development` is the Part 15 redesign (`dev-pettycash.` and previews). The two are separate tracks: never fast-forward one into the other.
-- Flask's own Petty Cash dashboard and report history hand over to this app wherever Flask has `PETTY_CASH_WEB_URL` set (Minty `blueprints/entity/routes/list.py::report_dashboard`, `blueprints/report/routes/history.py`).
+- `main` is production (`pettycash.dailyminty.com`), released by a pull request `development` → `main` and deployed by hand (`C:\Github\CLAUDE.md` *Branches*).
+- `development` is `main`'s line, where work lands: `staging-pettycash.` on live (`dev-pettycash.` until 2026-12-22) and previews. Prestaging's fork (`MintyPrestaging/minty-petty-cash-web`) deploys its `main` to `dev-pettycash.`.
 
 ## Addresses
 
