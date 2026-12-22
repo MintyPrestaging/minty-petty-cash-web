@@ -2,8 +2,8 @@
 
 Petty Cash's own front end (Next.js 16, Tailwind v4, port **3010**). It replaced the Petty Cash pages of Minty (the Flask app, retired 2026-11-06), redesigned to the owner's guidelines (`Minty/docs/design/`).
 
-- `main` is production (`pettycash.dailyminty.com`), released by a pull request `development` → `main` and deployed by hand (`C:\Github\CLAUDE.md` _Branches_).
-- `development` is `main`'s line, where work lands: `staging-pettycash.` on live (`dev-pettycash.` until 2026-12-22) and previews. Prestaging's fork (`MintyPrestaging/minty-petty-cash-web`) deploys its `main` to `dev-pettycash.`.
+- `main` is production (`pettycash.dailyminty.com`), released by a pull request from the `MintyPrestaging` fork's `main` into live `main` and deployed by hand (`C:\Github\CLAUDE.md` _Branches_).
+- Live has only `main` since 2026-12-22. Work lands in prestaging's fork (`MintyPrestaging/minty-petty-cash-web`), whose `main` deploys `dev-pettycash.`.
 
 ## Addresses
 
