@@ -611,3 +611,13 @@ v0.49, carrying up to 5 attached files (user, 2026-12-04) - which mails `CONTACT
 person as Reply-To.
 Tested in `components/ui/__tests__/ContactLauncher.test.tsx`; `/contact/minty-cat.webp` is in
 `public/`.
+
+## Usage and error tracking (2026-12-22)
+
+`components/ui/UsageTrackerHost.tsx` (`app="petty_cash"`, drawn in `app/layout.tsx`) sends a
+`page_view` and `page_leave` per page, named by its template - a report's `[step]` is put back
+(`.../reports/new/expense`), never an id. `lib/apiClient.ts` sends a fresh `X-Request-ID` and the
+tab's `X-Minty-Session` on every call and notes a failure, so the error toast that follows
+(`components/flask/Toasts.tsx`) names its code and request; a crash shows `app/error.tsx` /
+`app/global-error.tsx` (`@minty/shared/errorBoundary`). The whole design:
+`minty-accounts-api/docs/features/ui-events.md`.
