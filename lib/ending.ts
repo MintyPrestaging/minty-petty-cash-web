@@ -256,7 +256,9 @@ export function barLayout(
   const chartHeight = Math.max(height - top - bottom, 0);
   const values = history.map((h) => h.total || 0);
   const max = Math.max(0, ...values);
-  const spacing = width / 7;
+  // seven to a view as Flask's, five on a phone: at 360px seven left each bar ~37px and the
+  // 10px "17 DEC" labels ran into each other (prestaging run-through, 2026-12-23)
+  const spacing = width / (phone ? 5 : 7);
   const barWidth = spacing * (phone ? 0.85 : 0.9);
   const svgWidth = Math.max((values.length - 1) * spacing + barWidth, 0);
   const base = { svgWidth, chartHeight, top, radius: phone ? 8 : 12, font: phone ? 10 : 12 };

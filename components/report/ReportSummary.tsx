@@ -336,7 +336,10 @@ function useBox<T extends HTMLElement>() {
   return [ref, box] as const;
 }
 
-/** Flask's Sales History: 30 bars, seven to a view, scrolled to the day (the red one, on the right). */
+/**
+ * Flask's Sales History: 30 bars, seven to a view (five on a phone), scrolled to the day (the red
+ * one, on the right).
+ */
 function SalesHistory({ history }: { history: ClosePage["sales"]["history"] }) {
   const [ref, box] = useBox<HTMLDivElement>();
   const chart = barLayout(history, box.width, box.height, box.phone);

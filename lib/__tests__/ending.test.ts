@@ -159,7 +159,7 @@ describe("the donut (Flask's initializePieChart)", () => {
   });
 });
 
-describe("Sales History (Flask's initializeBarChart, scrollable, seven to a view)", () => {
+describe("Sales History (Flask's initializeBarChart, scrollable, seven to a view - five on a phone)", () => {
   const days = (totals: number[]) =>
     totals.map((total, i) => ({ date: `2026-10-${String(i + 1).padStart(2, "0")}`, total }));
 
@@ -184,9 +184,17 @@ describe("Sales History (Flask's initializeBarChart, scrollable, seven to a view
     const chart = barLayout(days([10, 20]), 280, 120, true);
     expect(chart.top).toBe(25);
     expect(chart.chartHeight).toBe(120 - 25 - 30);
-    expect(chart.bars[0].width).toBeCloseTo((280 / 7) * 0.85, 10);
+    expect(chart.bars[0].width).toBeCloseTo((280 / 5) * 0.85, 10);
     expect(chart.radius).toBe(8);
     expect(chart.font).toBe(10);
+  });
+  // prestaging run-through (2026-12-23): at 360px seven to a view left each bar ~37px and the
+  // 10px "17 DEC" labels ran into each other; five to a view gives each date room
+  it("shows five to a view on a phone, so each date label has room", () => {
+    const history = days(Array.from({ length: 30 }, (_, i) => i + 1));
+    const chart = barLayout(history, 262, 120, true);
+    expect(chart.bars[1].x - chart.bars[0].x).toBeCloseTo(262 / 5, 10);
+    expect(chart.svgWidth).toBeCloseTo(29 * (262 / 5) + (262 / 5) * 0.85, 10);
   });
   it("draws nothing when every day is zero (Flask returns early)", () => {
     expect(barLayout(days([0, 0, 0]), 700, 240, false).bars).toEqual([]);
