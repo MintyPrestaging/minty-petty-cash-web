@@ -104,22 +104,60 @@ export function ReconnectModal({
 
 /**
  * A publish that ended partly done, said as a pop-up on minty-web's dialog (the user, 2026-12-24:
- * the toast faded and the page then read "Report Submitted Successfully!"): the reasons still open,
- * one a line, then "See the publish history" (the report's History, which says which are fixed) or
- * Close. The Submitted page opens it too when it loads after such a publish.
+ * the toast faded and the page then read "Report Submitted Successfully!"): each entry that didn't
+ * go, with its amount and why (the API's sentence). Someone who may publish is asked whether to
+ * Republish all - every entry again, an entry deleted in Xero made again (the API's `{all: true}`)
+ * - or Cancel, and nothing else closes it (Escape included; the backdrop never does). Anyone else
+ * gets Close and "See the publish history". The Submitted page opens it too when it loads after
+ * such a publish.
  */
 export function PartialPublishDialog({
   reasons,
+  republish,
   historyHref,
+  onRepublishAll,
   onClose,
 }: {
   reasons: string[];
+  /** The report was in Xero before: "couldn't be republished". */
+  republish: boolean;
   historyHref: string;
+  /** Present when the person may publish: Republish all / Cancel. */
+  onRepublishAll?: () => void;
   onClose: () => void;
 }) {
+  const reconciled = reasons.some((text) => text.includes(RECONCILED_MARK));
+  const list = (
+    <ul className="list-inside list-disc space-y-1 break-words">
+      {reasons.map((text) => (
+        <li key={text}>{text}</li>
+      ))}
+    </ul>
+  );
+  const title = partialTitle(republish);
+  if (onRepublishAll)
+    return (
+      <QuestionDialog
+        title={title}
+        image="dont"
+        busy={false}
+        confirmLabel="Republish all"
+        backLabel="Cancel"
+        onConfirm={onRepublishAll}
+        onBack={onClose}
+        // stays open until Republish all or Cancel is chosen (the user, 2026-12-24)
+        onDismiss={() => undefined}
+      >
+        {list}
+        <p>Do you want to republish all entries again?</p>
+        {reconciled ? (
+          <p>Entries reconciled in Xero can&apos;t be changed. Unreconcile them in Xero first.</p>
+        ) : null}
+      </QuestionDialog>
+    );
   return (
     <QuestionDialog
-      title={PARTIAL_TITLE}
+      title={title}
       image="dont"
       busy={false}
       confirmLabel="See the publish history"
@@ -128,18 +166,19 @@ export function PartialPublishDialog({
       onConfirm={() => undefined}
       onBack={onClose}
     >
-      <p>Some of this report is in Xero. These parts didn&apos;t go:</p>
-      <ul className="list-inside list-disc space-y-1 break-words">
-        {reasons.map((text) => (
-          <li key={text}>{text}</li>
-        ))}
-      </ul>
+      {list}
       <p>Fix them, then publish again: only what&apos;s missing is sent.</p>
     </QuestionDialog>
   );
 }
 
-export const PARTIAL_TITLE = "Not everything reached Xero";
+/** The pop-up's title: a report that was in Xero before was being republished. */
+export function partialTitle(republish: boolean): string {
+  return republish ? "Some entries couldn't be republished" : "Some entries couldn't be published";
+}
+
+/** The API's reconciled sentence (`errors.XERO_RECONCILED`), which earns the unreconcile note. */
+const RECONCILED_MARK = "reconciled in Xero";
 
 /** A refused start the page answers with a pop-up instead of a toast (the user, 2026-12-11). */
 export type PublishNotice =
@@ -236,7 +275,11 @@ export function usePublish({
   } | null>(null);
   const [reconnect, setReconnect] = useState<string | null>(null);
   const [notice, setNotice] = useState<PublishNotice | null>(null);
-  const [partial, setPartial] = useState<{ reportId: string; reasons: string[] } | null>(null);
+  const [partial, setPartial] = useState<{
+    reportId: string;
+    reasons: string[];
+    republish: boolean;
+  } | null>(null);
   const publishing = useRef<string | null>(null);
   const cancel = useRef<(() => void) | null>(null);
   const changed = useRef(onChanged);
@@ -273,7 +316,7 @@ export function usePublish({
         case "partial":
           // a pop-up, not a toast (the user, 2026-12-24)
           if (publishing.current)
-            setPartial({ reportId: publishing.current, reasons: end.reasons });
+            setPartial({ reportId: publishing.current, reasons: end.reasons, republish });
           break;
         case "failed":
           toast(PUBLISH_WORDS.failed, "error");
@@ -300,7 +343,7 @@ export function usePublish({
   );
 
   const go = useCallback(
-    (reportId: string, republish: boolean, start: boolean) => {
+    (reportId: string, republish: boolean, start: boolean, all = false) => {
       if (cancel.current) return;
       publishing.current = reportId;
       setRunning({
@@ -313,6 +356,7 @@ export function usePublish({
       cancel.current = runPublish(reportId, {
         republish,
         start,
+        all,
         onProgress: (percent, label) => setRunning((r) => (r ? { ...r, percent, label } : r)),
         onEnd: (end) => ended(end, republish),
         // a contact archived in Minty is brought back, and the page says so (owner, 2026-12-02)
@@ -327,6 +371,14 @@ export function usePublish({
       if (cancel.current) return;
       if (what.confirm) setConfirm({ reportId: what.reportId, ...what.confirm });
       else go(what.reportId, false, true);
+    },
+    [go],
+  );
+
+  /** The pop-up's Republish all: every entry again, the deleted made again (2026-12-24). */
+  const republishAll = useCallback(
+    (reportId: string) => {
+      if (!cancel.current) go(reportId, true, true, true);
     },
     [go],
   );
@@ -356,7 +408,13 @@ export function usePublish({
       {partial ? (
         <PartialPublishDialog
           reasons={partial.reasons}
+          republish={partial.republish}
           historyHref={reportHistoryHref(entityId, entityName, partial.reportId)}
+          // only someone who may publish gets here: they just published
+          onRepublishAll={() => {
+            setPartial(null);
+            republishAll(partial.reportId);
+          }}
           onClose={() => setPartial(null)}
         />
       ) : null}
@@ -391,5 +449,5 @@ export function usePublish({
     </>
   );
 
-  return { ask, ui, busy: running !== null };
+  return { ask, ui, busy: running !== null, republishAll };
 }

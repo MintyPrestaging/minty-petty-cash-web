@@ -153,6 +153,8 @@ export type PublishRun = {
   republish: boolean;
   /** `false`: only watch a publish already under way ("Check again"). */
   start?: boolean;
+  /** Republish all (2026-12-24): every entry, not only what failed; one deleted in Xero made again. */
+  all?: boolean;
   onProgress: (percent: number, label: string) => void;
   onEnd: (end: PublishEnd) => void;
   /** The contacts archived in Minty the start brought back (owner, 2026-12-02); once, only when any. */
@@ -222,6 +224,7 @@ export function runPublish(reportId: string, run: PublishRun): () => void {
     run.onProgress(10, PUBLISH_WORDS.sending);
     fetcher<{ publishing_status: string; message?: string }>(`${path}/publish`, {
       method: "POST",
+      ...(run.all ? { json: { all: true } } : {}),
     }).then(
       (started) => {
         if (cancelled) return;

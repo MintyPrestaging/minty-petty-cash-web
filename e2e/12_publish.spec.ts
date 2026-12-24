@@ -157,7 +157,13 @@ type Handlers = {
 
 /** Every call the pages make, stubbed; returns what was asked. */
 async function stub(page: Page, h: Handlers = {}) {
-  const sent = { publish: [] as string[], status: [] as string[], outcomes: 0, lists: 0 };
+  const sent = {
+    publish: [] as string[],
+    bodies: [] as (string | null)[],
+    status: [] as string[],
+    outcomes: 0,
+    lists: 0,
+  };
   let xero = h.outcome ?? NEVER;
   await page.route(`${API}/reports/*/outcome`, (route) => {
     sent.outcomes += 1;
@@ -165,6 +171,7 @@ async function stub(page: Page, h: Handlers = {}) {
   });
   await page.route(`${API}/reports/*/publish`, async (route) => {
     sent.publish.push(route.request().url().split("/reports/")[1]);
+    sent.bodies.push(route.request().postData());
     if (h.onPublish) await h.onPublish(route);
     else
       await route.fulfill({
@@ -268,7 +275,7 @@ test("Submitted: Publish to Xero runs Flask's overlay, polls to success, then sa
 test("Submitted: a failed publish with reasons says them in a pop-up; without any, Flask's failure", async ({
   page,
 }) => {
-  await openSubmitted(page, {
+  const sent = await openSubmitted(page, {
     statuses: [
       status("failed", {
         reasons: [
@@ -279,17 +286,23 @@ test("Submitted: a failed publish with reasons says them in a pop-up; without an
     ],
   });
   await page.getByRole("button", { name: "Publish to Xero" }).click();
-  // a pop-up, not a toast (the user, 2026-12-24)
-  const partial = page.getByRole("dialog", { name: "Not everything reached Xero" });
+  // a pop-up, not a toast (the user, 2026-12-24), asking to Republish all
+  const partial = page.getByRole("dialog", { name: "Some entries couldn't be published" });
   await expect(partial.getByText("Account 400 is archived in Xero.")).toBeVisible({
     timeout: 10_000,
   });
   await expect(partial.getByText("Old")).toHaveCount(0);
-  await expect(partial.getByRole("link", { name: "See the publish history" })).toHaveAttribute(
-    "href",
-    /#history$/,
-  );
-  await partial.getByRole("button", { name: "Close" }).click();
+  await expect(partial.getByText("Do you want to republish all entries again?")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await page.keyboard.press("Escape"); // stays until a choice is made
+  await expect(partial).toBeVisible();
+  await partial.getByRole("button", { name: "Republish all" }).click();
+  await expect.poll(() => sent.bodies).toEqual([null, '{"all":true}']);
+  // the stub fails it again: now a republish
+  const again = page.getByRole("dialog", { name: "Some entries couldn't be republished" });
+  await expect(again).toBeVisible({ timeout: 10_000 });
+  await again.getByRole("button", { name: "Cancel" }).click();
+  await expect(again).toHaveCount(0);
   await expect(overlay(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Report Submitted Successfully!" })).toBeVisible();
 
@@ -641,7 +654,7 @@ test("History: a partial publish says its reasons in a pop-up and the list is re
   // a pop-up, not a toast (the user, 2026-12-24)
   await expect(
     page
-      .getByRole("dialog", { name: "Not everything reached Xero" })
+      .getByRole("dialog", { name: "Some entries couldn't be published" })
       .getByText("Acme isn't a Xero contact."),
   ).toBeVisible({ timeout: 10_000 });
   await expect.poll(() => sent.lists).toBe(lists + 1);

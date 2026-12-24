@@ -205,7 +205,16 @@ function Submitted({
       {opened.reasons.length ? (
         <PartialPublishDialog
           reasons={opened.reasons}
+          republish={outcome.xero.was_published}
           historyHref={reportHistoryHref(entityId, entityName, outcome.report_id)}
+          onRepublishAll={
+            outcome.can_publish
+              ? () => {
+                  opened.close();
+                  publish.republishAll(outcome.report_id);
+                }
+              : undefined
+          }
           onClose={opened.close}
         />
       ) : null}

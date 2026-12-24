@@ -275,23 +275,32 @@ describe("a publish refused with a pop-up (the user, 2026-12-11)", () => {
 describe("a publish that ended partly done (2026-12-24)", () => {
   // TESTING, prestaging: the partial reason was only in the toast; once it faded the page read
   // "Report Submitted Successfully!" with a plain Publish to Xero button. Now a pop-up (the user).
-  const failed = outcome({
-    xero: {
-      publishing_status: "failed",
-      published_at: null,
-      xero_integrated: false,
-      was_published: false,
-      updated_after_publish: false,
-    },
-  });
-  const answer = (reasons: { text: string; resolved: boolean }[]) => (path: string) =>
-    Promise.resolve(
-      path.endsWith("/publishing-status")
-        ? { report_id: "r-1", publishing_status: "failed", reasons }
-        : failed,
-    );
-  const showWith = async (reasons: { text: string; resolved: boolean }[]) => {
-    fetchMock.mockImplementation(answer(reasons) as typeof pettyCashFetch);
+  const failed = (over: Partial<ReportOutcome> = {}) =>
+    outcome({
+      xero: {
+        publishing_status: "failed",
+        published_at: "2026-11-03T10:30:00Z",
+        xero_integrated: false,
+        was_published: true,
+        updated_after_publish: false,
+      },
+      ...over,
+    });
+  const answer =
+    (reasons: { text: string; resolved: boolean }[], over: Partial<ReportOutcome> = {}) =>
+    (path: string) =>
+      Promise.resolve(
+        path.endsWith("/publishing-status")
+          ? { report_id: "r-1", publishing_status: "failed", reasons }
+          : path.endsWith("/publish")
+            ? { publishing_status: "publishing", message: "Publishing to Xero." }
+            : failed(over),
+      );
+  const showWith = async (
+    reasons: { text: string; resolved: boolean }[],
+    over: Partial<ReportOutcome> = {},
+  ) => {
+    fetchMock.mockImplementation(answer(reasons, over) as typeof pettyCashFetch);
     render(
       <ToastProvider>
         <SubmittedPage reportId="r-1" />
@@ -299,35 +308,78 @@ describe("a publish that ended partly done (2026-12-24)", () => {
     );
     await screen.findByRole("button", { name: /Continue to next day report/ });
   };
+  const TITLE = "Some entries couldn't be republished";
+  const RECONCILED =
+    "Expense 'Coffee' HKD 35.00 — reconciled in Xero, so it can't be changed. Unreconcile it in Xero first, then republish";
+  const DELETED = "Deposit HKD 2,000.00 — deleted in Xero. Republish all to put it back";
 
-  it("opens a pop-up with the open reasons and a way to the report's publish history (the user, 2026-12-24)", async () => {
+  it("lists each entry with its amount and asks to republish all (the user, 2026-12-24)", async () => {
     await showWith([
-      {
-        text: "Expense 'Unrealised Currency Gains' — account is no longer active in Xero",
-        resolved: false,
-      },
-      {
-        text: "Expense 'Taxi' — the receipt didn't reach Xero, publish again to send it",
-        resolved: false,
-      },
+      { text: RECONCILED, resolved: false },
+      { text: DELETED, resolved: false },
       { text: "Cash Sales — contact is archived in Xero", resolved: true },
     ]);
-    const dialog = await screen.findByRole("dialog", { name: "Not everything reached Xero" });
-    expect(dialog).toHaveTextContent("Unrealised Currency Gains");
-    expect(dialog).toHaveTextContent("the receipt didn't reach Xero");
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    expect(dialog).toHaveTextContent("Expense 'Coffee' HKD 35.00");
+    expect(dialog).toHaveTextContent("Deposit HKD 2,000.00 — deleted in Xero");
     expect(dialog).not.toHaveTextContent("Cash Sales");
+    expect(dialog).toHaveTextContent("Do you want to republish all entries again?");
+    expect(dialog).toHaveTextContent(
+      "Entries reconciled in Xero can't be changed. Unreconcile them in Xero first.",
+    );
+    // it stays open until a choice is made
+    await userEvent.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: TITLE })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Republish all" }));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith("/reports/r-1/publish", {
+        method: "POST",
+        json: { all: true },
+      }),
+    );
+    expect(screen.queryByRole("dialog", { name: TITLE })).toBeNull();
+  });
+
+  it("cancels, sending nothing; no reconciled entry, no unreconcile note", async () => {
+    await showWith([{ text: DELETED, resolved: false }]);
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    expect(dialog).not.toHaveTextContent("Unreconcile");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: TITLE })).toBeNull());
+    expect(fetchMock).not.toHaveBeenCalledWith("/reports/r-1/publish", expect.anything());
+  });
+
+  it("says published, not republished, for a report never in Xero before", async () => {
+    await showWith([{ text: DELETED, resolved: false }], {
+      xero: {
+        publishing_status: "failed",
+        published_at: null,
+        xero_integrated: false,
+        was_published: false,
+        updated_after_publish: false,
+      },
+    });
+    expect(
+      await screen.findByRole("dialog", { name: "Some entries couldn't be published" }),
+    ).toBeInTheDocument();
+  });
+
+  it("gives someone who can't publish Close and the publish history instead", async () => {
+    await showWith([{ text: RECONCILED, resolved: false }], { can_publish: false });
+    const dialog = await screen.findByRole("dialog", { name: TITLE });
+    expect(dialog).toHaveTextContent("Fix them, then publish again");
+    expect(screen.queryByRole("button", { name: "Republish all" })).toBeNull();
     const link = screen.getByRole("link", { name: "See the publish history" });
     expect(link.getAttribute("href")).toMatch(/#history$/);
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    await waitFor(() =>
-      expect(screen.queryByRole("dialog", { name: "Not everything reached Xero" })).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: TITLE })).toBeNull());
   });
 
   it("says nothing more when every reason is fixed since", async () => {
     await showWith([{ text: "Cash Sales — contact is archived in Xero", resolved: true }]);
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/reports/r-1/publishing-status"));
-    expect(screen.queryByRole("dialog", { name: "Not everything reached Xero" })).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("does not ask for the reasons of a report whose publish did not fail", async () => {

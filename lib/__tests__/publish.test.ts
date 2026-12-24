@@ -164,6 +164,31 @@ describe("runPublish", () => {
     expect(calls).toHaveLength(4);
   });
 
+  it("sends {all: true} for Republish all, and no body otherwise (2026-12-24)", async () => {
+    const inits: unknown[] = [];
+    const fetcher = vi.fn((path: string, init?: unknown) => {
+      if (path.endsWith("/publish")) inits.push(init);
+      return path.endsWith("/publish") ? accepted() : Promise.resolve(status());
+    }) as never;
+    const first = runPublish("r-1", {
+      republish: true,
+      all: true,
+      fetcher,
+      onProgress: () => undefined,
+      onEnd: () => undefined,
+    });
+    const second = runPublish("r-1", {
+      republish: true,
+      fetcher,
+      onProgress: () => undefined,
+      onEnd: () => undefined,
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    first();
+    second();
+    expect(inits).toEqual([{ method: "POST", json: { all: true } }, { method: "POST" }]);
+  });
+
   it("labels the bar for a republish", async () => {
     const { fetcher } = api(accepted, [ok(status())]);
     const { progress, cancel } = run(fetcher, { republish: true });
