@@ -6,9 +6,9 @@
  * gates on and what lib/apiClient.ts sends as the bearer.
  *
  * minty-web's lib/auth.ts with the cookies renamed - `petty_cash_*`, because localhost:3010 and
- * the other apps' ports share one cookie jar, and two apps must never read each other's token -
- * and no refresh: a lapsed token goes back through Flask's login-gated re-handoff
- * (lib/handoff.ts), as minty-web's does.
+ * the other apps' ports share one cookie jar, and two apps must never read each other's token.
+ * A token in its last 6 minutes is renewed in place (lib/renew.ts, 2026-12-24); one that lapsed
+ * anyway goes back through accounts-api's login-gated re-handoff (lib/handoff.ts).
  *
  * The cookies live exactly as long as the token (its `exp` claim), so an expired session is
  * caught by proxy.ts before a page renders, rather than by the first API call after.

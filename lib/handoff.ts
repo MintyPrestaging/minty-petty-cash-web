@@ -1,8 +1,8 @@
 /**
  * Getting a token, and getting a new one.
  *
- * This app never mints a token and never refreshes one: Flask is the single minter. Both the
- * first arrival and a lapsed session go through Flask's login-gated
+ * This app never mints a token: accounts-api is the single minter (lib/renew.ts asks it to renew
+ * one before it lapses, 2026-12-24). Both the first arrival and a lapsed session go through Flask's login-gated
  * `GET /handoff/petty-cash-web?next=<path>&entity_id=<company>` (Minty
  * `blueprints/entity/routes/modules.py`): with a live Flask session it mints the module token and
  * sends the browser straight back to `/landing?token=…&next=<path>` here - a silent round trip,

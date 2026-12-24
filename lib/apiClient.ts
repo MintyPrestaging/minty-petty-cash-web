@@ -10,8 +10,10 @@
  * All three share everything below except where they go:
  * - The bearer is the cookie token (lib/auth.ts). Never `X-Entity-Id`: Flask's CORS allows only
  *   `Authorization` and `Content-Type`, so the header would fail every preflight.
+ * - A token within six minutes of its end is renewed first (lib/renew.ts, 2026-12-24), so a call
+ *   does not go out on a lapsed token while the Minty sign-in is open.
  * - A 401 means the token has lapsed (or was never valid): the browser goes back through Flask's
- *   re-handoff (lib/handoff.ts) and the call rejects. Nothing retries, nothing refreshes. A 401
+ *   re-handoff (lib/handoff.ts) and the call rejects. Nothing retries. A 401
  *   carrying `reason: "session_expired"` (the hub sign-in behind the token has ended, 2026-11-19)
  *   goes to `sessionExpired` instead: "Your session has expired", then the sign-in page with
  *   the way back to this page (lib/sessionExpired.ts).
@@ -29,6 +31,7 @@ import { getAuth } from "@/lib/auth";
 import { env } from "@/lib/env";
 import { redirectToHandoff, sessionExpired, termsPanelAddress } from "@/lib/handoff";
 import { announceModuleOff, isModuleOff } from "@/lib/moduleOff";
+import { renewSoon } from "@/lib/renew";
 import { isSessionExpired } from "@/lib/sessionExpired";
 
 export class ApiError extends Error {
@@ -105,6 +108,7 @@ async function send(
   accept: string,
 ): Promise<Response> {
   const { json, form, query, headers: extraHeaders, onUnauthorized = "handoff", ...rest } = init;
+  await renewSoon();
   const auth = getAuth();
 
   const headers = new Headers(extraHeaders);

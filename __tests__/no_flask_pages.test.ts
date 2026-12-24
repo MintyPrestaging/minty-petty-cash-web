@@ -74,6 +74,12 @@ const ALLOWED: Record<string, { pattern: RegExp; why: string }[]> = {
       why: "the usage tracker's base: it posts only to accounts-api's /api/v1/ui-events",
     },
   ],
+  "lib/renew.ts": [
+    {
+      pattern: /^ACCOUNTS_API_URL\}\/api\/handoff\/renew`, \{$/,
+      why: "renews this app's token before it runs out - a JSON API (2026-12-24)",
+    },
+  ],
 };
 
 function sources(dir: string): string[] {

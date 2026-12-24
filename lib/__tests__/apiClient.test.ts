@@ -39,6 +39,27 @@ afterEach(() => {
 });
 
 describe("pettyCashFetch", () => {
+  it("renews a token in its last six minutes first, and sends the fresh one (2026-12-24)", async () => {
+    const b64 = (o: unknown) =>
+      btoa(JSON.stringify(o)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+    const jwtLeft = (s: number, tag: string) =>
+      `${b64({ alg: "HS256" })}.${b64({ exp: Math.floor(Date.now() / 1000) + s, tag })}.sig`;
+    const fresh = jwtLeft(1800, "fresh");
+    setAuth(jwtLeft(60, "old"), ENTITY, "Olive & Vine");
+    fetchMock
+      .mockResolvedValueOnce(answer(200, { token: fresh }))
+      .mockResolvedValueOnce(answer(200, { ok: 1 }));
+
+    await expect(pettyCashFetch("/reports/sales", { method: "PUT", json: {} })).resolves.toEqual({
+      ok: 1,
+    });
+
+    expect(fetchMock.mock.calls[0][0]).toBe("http://localhost:8000/api/handoff/renew");
+    const headers = fetchMock.mock.calls[1][1].headers as Headers;
+    expect(headers.get("Authorization")).toBe(`Bearer ${fresh}`);
+    expect(go).not.toHaveBeenCalled();
+  });
+
   it("calls the company's path on the Petty Cash API with the bearer and nothing else", async () => {
     setAuth("tok", ENTITY, "Olive & Vine");
     fetchMock.mockResolvedValue(answer(200, { ok: 1 }));
