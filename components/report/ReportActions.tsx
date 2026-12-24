@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 import { useToast } from "@/components/flask/Toasts";
 import { ReconnectModal } from "@/components/report/Publish";
@@ -125,19 +125,13 @@ export function AmberNote({
   className,
   title,
   body,
-  role,
 }: {
   className: string;
   title: string;
-  body: ReactNode;
-  /** "status" when it appears after the page loads (a screen reader then reads it, by its title). */
-  role?: "status";
+  body: string;
 }) {
-  const titleId = useId();
   return (
     <div
-      role={role}
-      aria-labelledby={role ? titleId : undefined}
       className={`${className} flex items-start rounded-[8px] border-l-4 border-l-flask-amber-edge bg-flask-amber-bg px-4 py-3`}
     >
       <svg
@@ -159,14 +153,8 @@ export function AmberNote({
         <rect x="9" y="5" width="2" height="2" rx="1" className="fill-flask-amber" />
       </svg>
       <div className="min-w-0">
-        <p id={titleId} className="mb-1 text-sm font-bold text-flask-amber-ink">
-          {title}
-        </p>
-        {typeof body === "string" ? (
-          <p className="text-sm leading-snug text-flask-amber-ink">{body}</p>
-        ) : (
-          <div className="text-sm leading-snug text-flask-amber-ink">{body}</div>
-        )}
+        <p className="mb-1 text-sm font-bold text-flask-amber-ink">{title}</p>
+        <p className="text-sm leading-snug text-flask-amber-ink">{body}</p>
       </div>
     </div>
   );

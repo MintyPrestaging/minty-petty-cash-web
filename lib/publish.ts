@@ -131,11 +131,6 @@ export function publishingLabel(republish: boolean): string {
   return republish ? "Republishing to Xero..." : "Publishing to Xero...";
 }
 
-/** Flask's partial-publish toast: the open reasons, joined. */
-export function partialMessage(reasons: string[]): string {
-  return `Xero publish is done partially due to ${reasons.length ? reasons.join("; ") : "some entries could not be published"}`;
-}
-
 /** How a status read ends the publish; null while it is still `publishing`. */
 export function statusEnd(status: PublishingStatus): PublishEnd | null {
   if (status.publishing_status === "completed" || status.xero_integrated)

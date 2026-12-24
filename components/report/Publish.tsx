@@ -6,9 +6,9 @@ import { PublishingOverlay } from "@minty/shared/ui";
 
 import { useToast } from "@/components/flask/Toasts";
 import { QuestionDialog } from "@/components/ui/QuestionDialog";
+import { reportHistoryHref } from "@/lib/history";
 import {
   PUBLISH_WORDS,
-  partialMessage,
   publishingLabel,
   republishedBefore,
   restoredSentence,
@@ -101,6 +101,45 @@ export function ReconnectModal({
     </QuestionDialog>
   );
 }
+
+/**
+ * A publish that ended partly done, said as a pop-up on minty-web's dialog (the user, 2026-12-24:
+ * the toast faded and the page then read "Report Submitted Successfully!"): the reasons still open,
+ * one a line, then "See the publish history" (the report's History, which says which are fixed) or
+ * Close. The Submitted page opens it too when it loads after such a publish.
+ */
+export function PartialPublishDialog({
+  reasons,
+  historyHref,
+  onClose,
+}: {
+  reasons: string[];
+  historyHref: string;
+  onClose: () => void;
+}) {
+  return (
+    <QuestionDialog
+      title={PARTIAL_TITLE}
+      image="dont"
+      busy={false}
+      confirmLabel="See the publish history"
+      confirmHref={historyHref}
+      backLabel="Close"
+      onConfirm={() => undefined}
+      onBack={onClose}
+    >
+      <p>Some of this report is in Xero. These parts didn&apos;t go:</p>
+      <ul className="list-inside list-disc space-y-1 break-words">
+        {reasons.map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+      <p>Fix them, then publish again: only what&apos;s missing is sent.</p>
+    </QuestionDialog>
+  );
+}
+
+export const PARTIAL_TITLE = "Not everything reached Xero";
 
 /** A refused start the page answers with a pop-up instead of a toast (the user, 2026-12-11). */
 export type PublishNotice =
@@ -197,6 +236,8 @@ export function usePublish({
   } | null>(null);
   const [reconnect, setReconnect] = useState<string | null>(null);
   const [notice, setNotice] = useState<PublishNotice | null>(null);
+  const [partial, setPartial] = useState<{ reportId: string; reasons: string[] } | null>(null);
+  const publishing = useRef<string | null>(null);
   const cancel = useRef<(() => void) | null>(null);
   const changed = useRef(onChanged);
   useEffect(() => {
@@ -230,7 +271,9 @@ export function usePublish({
           );
           break;
         case "partial":
-          toast(partialMessage(end.reasons), "warning");
+          // a pop-up, not a toast (the user, 2026-12-24)
+          if (publishing.current)
+            setPartial({ reportId: publishing.current, reasons: end.reasons });
           break;
         case "failed":
           toast(PUBLISH_WORDS.failed, "error");
@@ -259,6 +302,7 @@ export function usePublish({
   const go = useCallback(
     (reportId: string, republish: boolean, start: boolean) => {
       if (cancel.current) return;
+      publishing.current = reportId;
       setRunning({
         reportId,
         republish,
@@ -307,6 +351,13 @@ export function usePublish({
           entityId={entityId}
           entityName={entityName}
           onClose={() => setReconnect(null)}
+        />
+      ) : null}
+      {partial ? (
+        <PartialPublishDialog
+          reasons={partial.reasons}
+          historyHref={reportHistoryHref(entityId, entityName, partial.reportId)}
+          onClose={() => setPartial(null)}
         />
       ) : null}
       {notice ? (

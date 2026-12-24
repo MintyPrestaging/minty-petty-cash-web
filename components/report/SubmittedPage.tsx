@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { useToast } from "@/components/flask/Toasts";
 import { ClosingDoor } from "@/components/report/ClosingDoor";
-import { usePublish } from "@/components/report/Publish";
+import { PartialPublishDialog, usePublish } from "@/components/report/Publish";
 import {
   AmberNote,
   ShareButton,
@@ -126,34 +126,30 @@ export function SubmittedPage({ reportId }: { reportId: string }) {
 }
 
 /**
- * What didn't reach Xero, kept on the page after a publish that ended partly done (2026-12-24: it
- * was only in the toast, and once that faded the page read "Report Submitted Successfully!" with a
- * plain Publish button). The reasons still open (`GET /reports/<id>/publishing-status`, asked only
- * when the last publish failed) and a way to the report's publish History, which says which are
- * fixed. Nothing when every reason is fixed since: publishing again finishes it.
+ * The page opened after a publish that ended partly done (the outcome's publishing status is
+ * `failed`): the reasons still open (`GET /reports/<id>/publishing-status`) come up once as the
+ * pop-up a publish ending partly done shows (the user, 2026-12-24 - it was only a toast, and once
+ * that faded the page read "Report Submitted Successfully!"). Nothing when every reason is fixed
+ * since; a failed read leaves the page as it is.
  */
-function PublishIssues({
-  reportId,
-  publishingStatus,
-  entityId,
-  entityName,
-}: {
-  reportId: string;
-  publishingStatus: string | null;
-  entityId: string;
-  entityName: string;
-}) {
-  const router = useRouter();
-  const [open, setOpen] = useState<string[]>([]);
+function usePartialOnOpen(
+  reportId: string,
+  publishingStatus: string | null,
+): {
+  reasons: string[];
+  close: () => void;
+} {
+  const [reasons, setReasons] = useState<string[]>([]);
   const failedPublish = publishingStatus === "failed";
-  const history = reportHistoryHref(entityId, entityName, reportId);
 
+  // once per report: the deps change only with the report (a re-run after Strict Mode's cancel is
+  // the same single read)
   useEffect(() => {
     if (!failedPublish) return;
     let live = true;
     pettyCashFetch<PublishingStatus>(`/reports/${encodeURIComponent(reportId)}/publishing-status`)
       .then((status) => {
-        if (live) setOpen(status.reasons.filter((r) => !r.resolved).map((r) => r.text));
+        if (live) setReasons(status.reasons.filter((r) => !r.resolved).map((r) => r.text));
       })
       // the page stands without them: Publish to Xero and the History still say what is wrong
       .catch(() => undefined);
@@ -162,35 +158,7 @@ function PublishIssues({
     };
   }, [reportId, failedPublish]);
 
-  if (!failedPublish || open.length === 0) return null;
-  const title = "Not everything reached Xero";
-  return (
-    <AmberNote
-      className="text-left"
-      role="status"
-      title={title}
-      body={
-        <>
-          <ul className="list-inside list-disc space-y-1 break-words">
-            {open.map((text) => (
-              <li key={text}>{text}</li>
-            ))}
-          </ul>
-          <a
-            href={history}
-            onClick={(e) => {
-              if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
-              e.preventDefault();
-              router.push(history);
-            }}
-            className="mt-2 inline-block font-semibold underline underline-offset-2"
-          >
-            See the publish history
-          </a>
-        </>
-      }
-    />
-  );
+  return { reasons, close: () => setReasons([]) };
 }
 
 function Submitted({
@@ -208,6 +176,7 @@ function Submitted({
   const router = useRouter();
   const share = useShareLink(outcome.report_id);
   const publish = usePublish({ place: "submitted", entityId, entityName, onChanged: onPublished });
+  const opened = usePartialOnOpen(outcome.report_id, outcome.xero.publishing_status);
   const [busy, setBusy] = useState<string | null>(null);
   const [first, second] = submittedHeading(outcome.xero);
   const home = pettyCashHome(entityId, entityName);
@@ -233,6 +202,13 @@ function Submitted({
     <>
       {busy ? <LoadingOverlay text={busy} /> : null}
       {share.link ? <ShareModal url={share.link.url} onClose={share.close} /> : null}
+      {opened.reasons.length ? (
+        <PartialPublishDialog
+          reasons={opened.reasons}
+          historyHref={reportHistoryHref(entityId, entityName, outcome.report_id)}
+          onClose={opened.close}
+        />
+      ) : null}
       {publish.ui}
     </>
   );
@@ -265,12 +241,6 @@ function Submitted({
             body={UPDATED_AFTER_PUBLISH.body}
           />
         ) : null}
-        <PublishIssues
-          reportId={outcome.report_id}
-          publishingStatus={outcome.xero.publishing_status}
-          entityId={entityId}
-          entityName={entityName}
-        />
         {outcome.can_publish ? (
           <button
             type="button"

@@ -6,7 +6,6 @@ import {
   POLL_MS,
   SETTLE_MS,
   nextProgress,
-  partialMessage,
   publishingLabel,
   republishedBefore,
   restoredContacts,
@@ -65,13 +64,6 @@ describe("Flask's words and rules", () => {
   it("labels a republish", () => {
     expect(publishingLabel(false)).toBe("Publishing to Xero...");
     expect(publishingLabel(true)).toBe("Republishing to Xero...");
-  });
-
-  it("joins a partial publish's reasons", () => {
-    expect(partialMessage(["A", "B"])).toBe("Xero publish is done partially due to A; B");
-    expect(partialMessage([])).toBe(
-      "Xero publish is done partially due to some entries could not be published",
-    );
   });
 
   it("creeps the bar towards 85%, never past it", () => {

@@ -265,7 +265,7 @@ test("Submitted: Publish to Xero runs Flask's overlay, polls to success, then sa
   expect(sent.status).toHaveLength(2);
 });
 
-test("Submitted: a failed publish with reasons says them; without any, Flask's failure", async ({
+test("Submitted: a failed publish with reasons says them in a pop-up; without any, Flask's failure", async ({
   page,
 }) => {
   await openSubmitted(page, {
@@ -279,10 +279,17 @@ test("Submitted: a failed publish with reasons says them; without any, Flask's f
     ],
   });
   await page.getByRole("button", { name: "Publish to Xero" }).click();
-  await expect(
-    toast(page, "Xero publish is done partially due to Account 400 is archived in Xero."),
-  ).toBeVisible({ timeout: 10_000 });
-  await expect(toast(page, "Old")).toHaveCount(0);
+  // a pop-up, not a toast (the user, 2026-12-24)
+  const partial = page.getByRole("dialog", { name: "Not everything reached Xero" });
+  await expect(partial.getByText("Account 400 is archived in Xero.")).toBeVisible({
+    timeout: 10_000,
+  });
+  await expect(partial.getByText("Old")).toHaveCount(0);
+  await expect(partial.getByRole("link", { name: "See the publish history" })).toHaveAttribute(
+    "href",
+    /#history$/,
+  );
+  await partial.getByRole("button", { name: "Close" }).click();
   await expect(overlay(page)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Report Submitted Successfully!" })).toBeVisible();
 
@@ -621,7 +628,9 @@ test("History: a report edited after a publish is badged so, and Publish warns i
   expect(sent.publish).toEqual([]);
 });
 
-test("History: a partial publish says its reasons and the list is read again", async ({ page }) => {
+test("History: a partial publish says its reasons in a pop-up and the list is read again", async ({
+  page,
+}) => {
   const sent = await openHistory(page, {
     statuses: [
       status("failed", { reasons: [{ text: "Acme isn't a Xero contact.", resolved: false }] }),
@@ -629,13 +638,12 @@ test("History: a partial publish says its reasons and the list is read again", a
   });
   const lists = sent.lists;
   await fromMenu(page, REPORT, "Publish");
+  // a pop-up, not a toast (the user, 2026-12-24)
   await expect(
-    toast(page, "Xero publish is done partially due to Acme isn't a Xero contact."),
+    page
+      .getByRole("dialog", { name: "Not everything reached Xero" })
+      .getByText("Acme isn't a Xero contact."),
   ).toBeVisible({ timeout: 10_000 });
-  await expect(toast(page, "Xero publish is done partially")).toHaveAttribute(
-    "data-toast-type",
-    "warning",
-  );
   await expect.poll(() => sent.lists).toBe(lists + 1);
 });
 
