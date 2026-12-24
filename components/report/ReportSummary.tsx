@@ -23,7 +23,7 @@ import {
   type SummarySales,
 } from "@/lib/ending";
 import { formatMoney, NO_CURRENCY_NOTE } from "@/lib/money";
-import { flaskLabel, sections } from "@/lib/sales";
+import { methodLabel, sections } from "@/lib/sales";
 import { CARD } from "@/components/flask/card";
 
 /** Flask's slice colours, in its order, as whole class names (Tailwind reads them from here). */
@@ -289,7 +289,7 @@ function TotalSales({ sales, yesterday }: { sales: SummarySales; yesterday: numb
           <div id="sales_breakdown" className="flex gap-6">
             <div className="min-w-0 flex-1">
               {electronic.map((m) => (
-                <Row key={m.value_name} label={flaskLabel(m.name)} value={plainOrDash(m.amount)} />
+                <Row key={m.value_name} label={methodLabel(m.name)} value={plainOrDash(m.amount)} />
               ))}
             </div>
             <div className="min-w-0 flex-1 space-y-4">
@@ -297,7 +297,7 @@ function TotalSales({ sales, yesterday }: { sales: SummarySales; yesterday: numb
                 {delivery.map((m) => (
                   <Row
                     key={m.value_name}
-                    label={flaskLabel(m.name)}
+                    label={methodLabel(m.name)}
                     value={plainOrDash(m.amount)}
                   />
                 ))}

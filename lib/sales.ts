@@ -8,7 +8,7 @@ import { parseMoney } from "@/lib/currencyInput";
 
 export type SalesMethod = {
   sale_id: string;
-  /** The catalogue's name ("WeChat Pay"); the page shows {@link flaskLabel} of it. */
+  /** The catalogue's name ("WeChat Pay"); the page shows {@link methodLabel} of it. */
   name: string;
   /** The key the save sends the amount under ("wechat_sales"). */
   value_name: string;
@@ -52,15 +52,12 @@ export function partsOf(page: Pick<SalesPage, "parts" | "groups">): SalesParts {
 }
 
 /**
- * A method's label exactly as Flask's template writes it: Python's `str.title()` of the name, so
- * "WeChat Pay" shows as "Wechat Pay" and "OpenRice" as "Openrice". Every run of letters gets a
- * capital first letter and lower-case rest; anything else is a word boundary.
+ * A method's label: its name exactly as stored - "WeChat Pay", "UnionPay", "PayMe", "JCB" (the
+ * user, 2026-12-24; Flask's `str.title()` re-casing, "Wechat Pay", is gone). Only a key-shaped
+ * name is tidied: `_sales` dropped and `_` read as a space.
  */
-export function flaskLabel(name: string): string {
-  return name
-    .replace(/_sales/g, "")
-    .replace(/_/g, " ")
-    .replace(/[A-Za-z]+/g, (word) => word[0].toUpperCase() + word.slice(1).toLowerCase());
+export function methodLabel(name: string): string {
+  return name.replace(/_sales/g, "").replace(/_/g, " ");
 }
 
 /** The methods each section lists, in order.

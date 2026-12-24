@@ -18,7 +18,7 @@ import { tillTotal } from "@/lib/cash";
 import type { ExpensesPage } from "@/lib/expenses";
 import { formatMoney } from "@/lib/money";
 import type { OpeningPage } from "@/lib/opening";
-import { flaskLabel, partsOf, type SalesPage } from "@/lib/sales";
+import { methodLabel, partsOf, type SalesPage } from "@/lib/sales";
 import { sectionStep, type WizardStep } from "@/lib/wizardPages";
 
 export type StepAlreadySaved<T> = { sentence: string; saved: T; next: WizardStep };
@@ -69,7 +69,7 @@ export function salesSavedRows(saved: SalesPage): SavedRow[] {
   const code = saved.currency_code;
   const rows = saved.methods
     .filter((m) => m.amount)
-    .map((m) => ({ label: flaskLabel(m.name), value: formatMoney(m.amount ?? 0, code) }));
+    .map((m) => ({ label: methodLabel(m.name), value: formatMoney(m.amount ?? 0, code) }));
   if (partsOf(saved).cash)
     rows.push({ label: "Cash Sales", value: formatMoney(saved.cash_sales ?? 0, code) });
   return rows;

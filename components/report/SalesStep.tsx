@@ -20,7 +20,7 @@ import { formatMoney } from "@/lib/money";
 import { datePill } from "@/lib/opening";
 import {
   changed,
-  flaskLabel,
+  methodLabel,
   partsOf,
   salesTotals,
   sections,
@@ -213,7 +213,7 @@ function SalesForm({
       <MoneyField
         key={method.value_name}
         id={`sales_${method.value_name}`}
-        label={flaskLabel(method.name)}
+        label={methodLabel(method.name)}
         code={code}
         value={value}
         onChange={(v) => setValues((all) => ({ ...all, [method.value_name]: v }))}

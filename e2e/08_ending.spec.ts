@@ -290,7 +290,7 @@ test("Show more opens each breakdown: the methods, every account, the till and t
 }) => {
   await openWith(page, closeAnswer());
   const sales = card(page, "Total Sales");
-  await expect(sales.getByText("Wechat Pay")).toBeHidden();
+  await expect(sales.getByText("WeChat Pay")).toBeHidden();
   await sales.getByRole("button", { name: "Show more" }).click();
   await expect(sales.getByRole("button", { name: "Show more" })).toHaveAttribute(
     "aria-expanded",
@@ -298,9 +298,9 @@ test("Show more opens each breakdown: the methods, every account, the till and t
   );
   const methods = sales.locator("#sales_breakdown");
   await expect(methods.getByText("Visa")).toBeVisible();
-  await expect(methods.getByText("Wechat Pay")).toBeVisible();
+  await expect(methods.getByText("WeChat Pay")).toBeVisible();
   // nothing sold by a method shows as "-"
-  await expect(methods.locator("div").filter({ hasText: /^Wechat Pay-$/ })).toHaveCount(1);
+  await expect(methods.locator("div").filter({ hasText: /^WeChat Pay-$/ })).toHaveCount(1);
   await expect(methods.getByText("Keeta")).toBeVisible();
   await expect(methods.getByText("234.50")).toBeVisible();
   await expect(methods.getByText("Cash Sales")).toBeVisible();

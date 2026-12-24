@@ -87,7 +87,7 @@ describe("the saved values each step shows", () => {
       cash_sales: 50,
     } as SalesPage;
     expect(salesSavedRows(saved)).toEqual([
-      { label: "Wechat Pay", value: `HKD${NBSP}80.00` },
+      { label: "WeChat Pay", value: `HKD${NBSP}80.00` },
       { label: "Cash Sales", value: `HKD${NBSP}50.00` },
     ]);
   });

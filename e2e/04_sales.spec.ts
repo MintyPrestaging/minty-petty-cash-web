@@ -155,9 +155,9 @@ test("Flask's sections, its labels and its order", async ({ page }) => {
   for (const heading of ["Electronic Payments", "Delivery Sales", "Cash Sales"]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
-  // Flask title-cases the names: "Wechat Pay", "Openrice"
+  // each name as stored (the user, 2026-12-24): "WeChat Pay", "OpenRice"
   const labels = await page.locator("label").allTextContents();
-  expect(labels).toEqual(["Visa", "Wechat Pay", "Food Panda", "Openrice"]);
+  expect(labels).toEqual(["Visa", "WeChat Pay", "Food Panda", "OpenRice"]);
   await expect(page.getByRole("textbox", { name: "Cash Sales" })).toHaveAttribute(
     "placeholder",
     "0.00",
@@ -203,7 +203,7 @@ test("amounts are cleaned as typed, totalled, and sent by method", async ({ page
   await expect(visa).toHaveValue("1,200.55");
   await visa.blur();
   await expect(visa).toHaveValue("1,200.55");
-  await page.getByRole("textbox", { name: "Wechat Pay" }).fill("10");
+  await page.getByRole("textbox", { name: "WeChat Pay" }).fill("10");
   await page.getByRole("textbox", { name: "Food Panda" }).fill("33.25");
   await page.getByRole("textbox", { name: "Cash Sales" }).fill("500");
   await expect(page.getByText("HKD 1,210.55")).toBeVisible();

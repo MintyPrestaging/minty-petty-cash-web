@@ -44,7 +44,7 @@ import {
   type DailyReport,
   type ReportLine,
 } from "@/lib/report";
-import { flaskLabel, sections } from "@/lib/sales";
+import { methodLabel, sections } from "@/lib/sales";
 import { useAuth } from "@/lib/useAuth";
 import { useEditDetailsMode } from "@/lib/useEditDetailsMode";
 import { stepHref } from "@/lib/wizardPages";
@@ -491,7 +491,7 @@ function SalesView({ report }: { report: DailyReport }) {
     <LockedMoney
       key={m.value_name}
       id={`sales_${m.value_name}`}
-      label={flaskLabel(m.name)}
+      label={methodLabel(m.name)}
       code={code}
       amount={m.amount}
     />

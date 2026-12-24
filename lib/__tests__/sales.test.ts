@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { changed, flaskLabel, partsOf, salesTotals, sections, type SalesMethod } from "@/lib/sales";
+import {
+  changed,
+  methodLabel,
+  partsOf,
+  salesTotals,
+  sections,
+  type SalesMethod,
+} from "@/lib/sales";
 
 const method = (value_name: string, type: SalesMethod["type"], name = value_name): SalesMethod => ({
   sale_id: value_name,
@@ -10,18 +17,20 @@ const method = (value_name: string, type: SalesMethod["type"], name = value_name
   amount: null,
 });
 
-describe("method labels (Flask's str.title())", () => {
+describe("method labels: the name as stored (the user, 2026-12-24)", () => {
   it.each([
     ["Visa", "Visa"],
-    ["WeChat Pay", "Wechat Pay"],
-    ["UnionPay", "Unionpay"],
-    ["OpenRice", "Openrice"],
+    ["WeChat Pay", "WeChat Pay"],
+    ["UnionPay", "UnionPay"],
+    ["OpenRice", "OpenRice"],
+    ["PayMe", "PayMe"],
+    ["JCB", "JCB"],
     ["Food Panda", "Food Panda"],
-    ["payme", "Payme"],
-    ["7-eleven", "7-Eleven"],
-    ["octopus_sales", "Octopus"],
+    ["payme", "payme"],
+    ["7-eleven", "7-eleven"],
+    ["octopus_sales", "octopus"],
   ])("%j shows as %j", (name, label) => {
-    expect(flaskLabel(name)).toBe(label);
+    expect(methodLabel(name)).toBe(label);
   });
 });
 
