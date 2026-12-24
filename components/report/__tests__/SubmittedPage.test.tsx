@@ -271,3 +271,63 @@ describe("a publish refused with a pop-up (the user, 2026-12-11)", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
+
+describe("a publish that ended partly done (2026-12-24)", () => {
+  // TESTING, prestaging: the partial reason was only in the toast; once it faded the page read
+  // "Report Submitted Successfully!" with a plain Publish to Xero button.
+  const failed = outcome({
+    xero: {
+      publishing_status: "failed",
+      published_at: null,
+      xero_integrated: false,
+      was_published: false,
+      updated_after_publish: false,
+    },
+  });
+  const answer = (reasons: { text: string; resolved: boolean }[]) => (path: string) =>
+    Promise.resolve(
+      path.endsWith("/publishing-status")
+        ? { report_id: "r-1", publishing_status: "failed", reasons }
+        : failed,
+    );
+  const showWith = async (reasons: { text: string; resolved: boolean }[]) => {
+    fetchMock.mockImplementation(answer(reasons) as typeof pettyCashFetch);
+    render(
+      <ToastProvider>
+        <SubmittedPage reportId="r-1" />
+      </ToastProvider>,
+    );
+    await screen.findByRole("button", { name: /Continue to next day report/ });
+  };
+
+  it("keeps the open reasons on the page, with a way to the report's publish history", async () => {
+    await showWith([
+      {
+        text: "Expense 'Unrealised Currency Gains' — account is no longer active in Xero",
+        resolved: false,
+      },
+      {
+        text: "Expense 'Taxi' — the receipt didn't reach Xero, publish again to send it",
+        resolved: false,
+      },
+      { text: "Cash Sales — contact is archived in Xero", resolved: true },
+    ]);
+    const note = await screen.findByRole("status", { name: "Not everything reached Xero" });
+    expect(note).toHaveTextContent("Unrealised Currency Gains");
+    expect(note).toHaveTextContent("the receipt didn't reach Xero");
+    expect(note).not.toHaveTextContent("Cash Sales");
+    const link = screen.getByRole("link", { name: "See the publish history" });
+    expect(link.getAttribute("href")).toMatch(/#history$/);
+  });
+
+  it("says nothing more when every reason is fixed since", async () => {
+    await showWith([{ text: "Cash Sales — contact is archived in Xero", resolved: true }]);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith("/reports/r-1/publishing-status"));
+    expect(screen.queryByRole("status", { name: "Not everything reached Xero" })).toBeNull();
+  });
+
+  it("does not ask for the reasons of a report whose publish did not fail", async () => {
+    await show(outcome({}));
+    expect(fetchMock).not.toHaveBeenCalledWith("/reports/r-1/publishing-status");
+  });
+});
