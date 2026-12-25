@@ -244,7 +244,7 @@ export function setupMissing(home: Home): string[] {
 
 /** Flask's sentence for a day after today; the Submitted page says it too (2026-11-03). */
 export function futureDayProblem(today: string): string {
-  return `Transaction date cannot be in the future. You can only create reports for dates up to ${today}.`;
+  return `Transaction date cannot be in the future. You can only create reports for dates up to ${formatDay(today)}.`;
 }
 
 /**

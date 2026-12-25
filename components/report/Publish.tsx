@@ -14,6 +14,7 @@ import {
   restoredSentence,
   runPublish,
   type PublishEnd,
+  type SystemAccountLine,
 } from "@/lib/publish";
 import { settingsHref, settingsTabUrl } from "@/lib/settings";
 
@@ -183,13 +184,15 @@ const RECONCILED_MARK = "reconciled in Xero";
 /** A refused start the page answers with a pop-up instead of a toast (the user, 2026-12-11). */
 export type PublishNotice =
   | { code: "contact_archived"; message: string }
-  | { code: "settings_incomplete"; message: string; missing: string[] };
+  | { code: "settings_incomplete"; message: string; missing: string[] }
+  | { code: "system_account"; message: string; lines: SystemAccountLine[] };
 
 /**
  * A publish refused before anything was sent, said as a pop-up (the user, 2026-12-11) on
  * minty-web's dialog: a contact archived in Xero - the API's sentence and OK; or Petty Cash
  * Settings missing its contacts - what is missing and a way to the hub's Petty Cash Settings tab,
- * where they are set.
+ * where they are set; or (2026-12-25, was a fading toast that lost its line breaks) the lines on Xero
+ * system accounts, one a line, and OK.
  */
 export function PublishNoticeDialog({
   notice,
@@ -214,6 +217,40 @@ export function PublishNoticeDialog({
         onBack={onClose}
       >
         <p>{notice.message}</p>
+      </QuestionDialog>
+    );
+  if (notice.code === "system_account")
+    return (
+      <QuestionDialog
+        title="Xero system accounts"
+        image="dont"
+        busy={false}
+        hideBack
+        confirmLabel="OK"
+        onConfirm={onClose}
+        onBack={onClose}
+      >
+        {notice.lines.length ? (
+          <>
+            <p>
+              {notice.lines.length === 1
+                ? "This line is on a Xero system account, which can't take an expense:"
+                : "These lines are on Xero system accounts, which can't take an expense:"}
+            </p>
+            <ul className="list-inside list-disc space-y-1">
+              {notice.lines.map((l, i) => (
+                <li key={i}>{`Expense '${l.expense}' - ${l.account}`}</li>
+              ))}
+            </ul>
+            <p>
+              {notice.lines.length === 1
+                ? "Choose another account for it, then publish again."
+                : "Choose another account for each, then publish again."}
+            </p>
+          </>
+        ) : (
+          <p className="whitespace-pre-line">{notice.message}</p>
+        )}
       </QuestionDialog>
     );
   return (
@@ -330,6 +367,8 @@ export function usePublish({
             setNotice({ code: end.code, message: end.message });
           else if (end.code === "settings_incomplete")
             setNotice({ code: end.code, message: end.message, missing: end.missing ?? [] });
+          else if (end.code === "system_account")
+            setNotice({ code: end.code, message: end.message, lines: end.lines ?? [] });
           // the Submitted page warned of a publish already under way; history said it as an error
           else
             toast(end.message, end.status === 409 && place === "submitted" ? "warning" : "error");

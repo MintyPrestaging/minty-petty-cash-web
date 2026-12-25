@@ -360,7 +360,7 @@ test("Submitted: on today's report, Continue to next day report says why and sta
   await expect(
     toast(
       page,
-      `Transaction date cannot be in the future. You can only create reports for dates up to ${DAY}.`,
+      `Transaction date cannot be in the future. You can only create reports for dates up to 13 Oct 2026.`,
     ),
   ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${SUBMITTED}$`));

@@ -382,6 +382,36 @@ describe("runPublish", () => {
       },
     ]);
 
+    // lines on Xero system accounts, for the pop-up's list (2026-12-25); malformed ones dropped
+    const SYSTEM = "These lines are on Xero system accounts, which can't take an expense: ...";
+    const system = api(
+      () =>
+        Promise.reject(
+          new ApiError(400, SYSTEM, {
+            error: SYSTEM,
+            code: "system_account",
+            lines: [
+              { expense: "Rounding receipt", account: "497 Bank Revaluations" },
+              { expense: 7, account: "498" },
+              "x",
+            ],
+          }),
+        ),
+      [],
+    );
+    const g = run(system.fetcher);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(g.ends).toEqual([
+      {
+        kind: "refused",
+        status: 400,
+        reconnect: false,
+        message: SYSTEM,
+        code: "system_account",
+        lines: [{ expense: "Rounding receipt", account: "497 Bank Revaluations" }],
+      },
+    ]);
+
     const lapsed = api(() => Promise.reject(new ApiError(401, "Your session has ended.")), []);
     const d = run(lapsed.fetcher);
     await vi.advanceTimersByTimeAsync(0);

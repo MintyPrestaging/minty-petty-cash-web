@@ -436,6 +436,38 @@ test("Submitted: missing Petty Cash contacts are listed in a pop-up that links t
   );
 });
 
+test("Submitted: lines on Xero system accounts are listed in a pop-up with OK, not a toast (2026-12-25)", async ({
+  page,
+}) => {
+  const SYSTEM =
+    "These lines are on Xero system accounts, which can't take an expense:\n• Expense 'Rounding' - 497 Bank Revaluations\n• Expense 'FX' - 499 Realised Currency Gains\n\nChoose another account for each, then publish again.";
+  const sent = await openSubmitted(page, {
+    onPublish: (route) =>
+      route.fulfill({
+        status: 400,
+        json: {
+          error: SYSTEM,
+          code: "system_account",
+          lines: [
+            { expense: "Rounding", account: "497 Bank Revaluations" },
+            { expense: "FX", account: "499 Realised Currency Gains" },
+          ],
+        },
+      }),
+  });
+  await page.getByRole("button", { name: "Publish to Xero" }).click();
+  const dialog = page.getByRole("dialog", { name: "Xero system accounts" });
+  await expect(dialog.getByRole("listitem")).toHaveText([
+    "Expense 'Rounding' - 497 Bank Revaluations",
+    "Expense 'FX' - 499 Realised Currency Gains",
+  ]);
+  await expect(page.locator("[data-toast-type]")).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  expect(sent.status).toEqual([]);
+  await dialog.getByRole("button", { name: "OK", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
 test("Submitted: Republish says the report was published before, when, and is updated there; Cancel sends nothing, Confirm republishes", async ({
   page,
 }) => {

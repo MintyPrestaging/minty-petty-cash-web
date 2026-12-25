@@ -191,14 +191,14 @@ describe("starting a report", () => {
 
   it("never starts a first report in the future either", () => {
     expect(startProblem(home(), "2026-10-15")).toBe(
-      "Transaction date cannot be in the future. You can only create reports for dates up to 2026-10-14.",
+      "Transaction date cannot be in the future. You can only create reports for dates up to 14 Oct 2026.",
     );
   });
 
   it("never in the future", () => {
     const h = home({ published: { [TODAY]: day() } });
     expect(startProblem(h, "2026-10-15")).toBe(
-      "Transaction date cannot be in the future. You can only create reports for dates up to 2026-10-14.",
+      "Transaction date cannot be in the future. You can only create reports for dates up to 14 Oct 2026.",
     );
   });
 

@@ -73,12 +73,15 @@ export type PublishEnd =
 
 /**
  * What a refused start carries for its pop-up (the user, 2026-12-11): `contact_archived` with the
- * contact Xero has archived, or `settings_incomplete` with what Petty Cash Settings still lacks.
+ * contact Xero has archived, `settings_incomplete` with what Petty Cash Settings still lacks, or
+ * (2026-12-25) `system_account` with each line on a Xero system account and its account.
  */
+export type SystemAccountLine = { expense: string; account: string };
 export type RefusedDetail = {
-  code?: "contact_archived" | "settings_incomplete";
+  code?: "contact_archived" | "settings_incomplete" | "system_account";
   contact?: RestoredContact;
   missing?: string[];
+  lines?: SystemAccountLine[];
 };
 
 /** A refusal's body read for `RefusedDetail`; only what is well formed is kept. */
@@ -96,6 +99,17 @@ export function refusedDetail(body: unknown): RefusedDetail {
     return {
       code: b.code,
       missing: b.missing.filter((m): m is string => typeof m === "string"),
+    };
+  if (b.code === "system_account" && Array.isArray(b.lines))
+    return {
+      code: b.code,
+      lines: b.lines.filter(
+        (l): l is SystemAccountLine =>
+          !!l &&
+          typeof l === "object" &&
+          typeof (l as Record<string, unknown>).expense === "string" &&
+          typeof (l as Record<string, unknown>).account === "string",
+      ),
     };
   return {};
 }

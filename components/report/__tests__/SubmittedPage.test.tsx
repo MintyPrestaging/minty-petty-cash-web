@@ -137,7 +137,7 @@ describe("Continue to next day report", () => {
 
     expect(
       await screen.findByText(
-        "Transaction date cannot be in the future. You can only create reports for dates up to 2026-11-03.",
+        "Transaction date cannot be in the future. You can only create reports for dates up to 03 Nov 2026.",
       ),
     ).toBeInTheDocument();
     expect(router.push).not.toHaveBeenCalled();
@@ -255,6 +255,39 @@ describe("a publish refused with a pop-up (the user, 2026-12-11)", () => {
     await userEvent.click(screen.getAllByRole("button", { name: "Close" }).at(-1)!);
     await waitFor(() =>
       expect(screen.queryByRole("dialog", { name: "Finish Petty Cash Settings" })).toBeNull(),
+    );
+  });
+
+  it("lists the lines on Xero system accounts in a dialog with OK, not a toast", async () => {
+    const SYSTEM =
+      "These lines are on Xero system accounts, which can't take an expense:\n• Expense 'Rounding receipt' - 497 Bank Revaluations\n• Expense 'FX receipt' - 499 Realised Currency Gains\n\nChoose another account for each, then publish again.";
+    await show(outcome({}));
+    refuse(
+      new ApiError(400, SYSTEM, {
+        error: SYSTEM,
+        code: "system_account",
+        lines: [
+          { expense: "Rounding receipt", account: "497 Bank Revaluations" },
+          { expense: "FX receipt", account: "499 Realised Currency Gains" },
+        ],
+      }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: /Publish to Xero/ }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Xero system accounts" });
+    const items = [...dialog.querySelectorAll("li")].map((li) => li.textContent);
+    expect(items).toEqual([
+      "Expense 'Rounding receipt' - 497 Bank Revaluations",
+      "Expense 'FX receipt' - 499 Realised Currency Gains",
+    ]);
+    expect(dialog).toHaveTextContent("Choose another account for each, then publish again.");
+    expect(document.querySelector("[data-toast-type]")).toBeNull();
+    const buttons = [...dialog.querySelectorAll("button, a")].map((b) => b.textContent);
+    expect(buttons.filter((b) => b === "OK")).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole("button", { name: "OK" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Xero system accounts" })).toBeNull(),
     );
   });
 
