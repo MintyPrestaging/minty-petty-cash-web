@@ -149,6 +149,13 @@ export const config = {
  * (minty-web's proxy.ts, the same function.)
  */
 export function toFlask(request: NextRequest, url: string): NextResponse {
+  if (!isPageLoad(request)) {
+    // A Next.js client fetch (a <Link> prefetch or a soft navigation) must not follow a redirect
+    // to accounts-api: the browser sends a CORS preflight to /handoff/petty-cash-web, which answers 405.
+    // An empty answer makes Next load this same address as a full page, and that load comes back
+    // here and is redirected (known-gaps, 2026-12-25).
+    return new NextResponse(null, { status: 204, headers: { "cache-control": "no-store" } });
+  }
   if (previewSetSlug(request.nextUrl.host) === null) return NextResponse.redirect(url);
   const attr = url.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   return new NextResponse(
@@ -158,4 +165,14 @@ export function toFlask(request: NextRequest, url: string): NextResponse {
       headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
     },
   );
+}
+
+/**
+ * A page load, not a fetch. Next removes its own `RSC` headers before the proxy runs, so this
+ * reads the browser's `Sec-Fetch-Mode`: `navigate` for a page load, `cors` for a client fetch. A
+ * request without it (an older browser, curl) counts as a page load and is redirected as before.
+ */
+export function isPageLoad(request: NextRequest): boolean {
+  const mode = request.headers.get("sec-fetch-mode");
+  return mode === null || mode === "navigate";
 }

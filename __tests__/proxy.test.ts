@@ -224,3 +224,43 @@ describe("old links after the host switch", () => {
     expect(config.matcher).toContain("/api/:path*");
   });
 });
+
+// A Next.js client fetch (a <Link> prefetch or a soft navigation: `Sec-Fetch-Mode: cors`) must not
+// follow a redirect to accounts-api: the cross-origin redirect makes the browser send a CORS
+// preflight to /handoff/petty-cash-web, which answers 405 (known-gaps, 2026-12-25). An empty
+// answer instead makes Next load the same address as a full page, and that one is redirected.
+describe("a Next.js client fetch that would go to Flask", () => {
+  function clientFetch(path: string, cookies: Record<string, string> = {}, prefetch = false) {
+    const req = request(path, cookies);
+    req.headers.set("sec-fetch-mode", prefetch ? "cors" : "same-origin");
+    return req;
+  }
+
+  function empty(res: Response) {
+    expect(res.status).toBe(204);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  }
+
+  it("without a token: an empty 204 for a prefetch", () =>
+    empty(proxy(clientFetch(HOME, {}, true))));
+  it("without a token: an empty 204 for a soft navigation", () =>
+    empty(proxy(clientFetch(`${HOME}/reports`))));
+  it("with ANOTHER company's token: the same", () =>
+    empty(proxy(clientFetch(HOME, signedIn(OTHER)))));
+  it("with a token about to lapse: the same (the full page load renews it)", () =>
+    empty(proxy(clientFetch(HOME, signedIn(ENTITY, RENEW_WITHIN_SECONDS - 10)))));
+  it("an old company-uuid link without a token: the same", () =>
+    empty(proxy(clientFetch(`/entity/${ENTITY}/petty-cash`))));
+
+  it("lets a signed-in client fetch through", () => {
+    expect(proxy(clientFetch(HOME, signedIn())).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("still redirects a page load, and a request that does not say (an older browser)", () => {
+    const nav = request(HOME);
+    nav.headers.set("sec-fetch-mode", "navigate");
+    handoff(proxy(nav));
+    handoff(proxy(request(HOME)));
+  });
+});
