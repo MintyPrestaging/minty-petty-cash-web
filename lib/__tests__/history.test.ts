@@ -299,6 +299,9 @@ describe("a report's publish History", () => {
     });
     expect(attemptLabel(attempt("published"))).toBe("Published");
     expect(attemptLabel(attempt("publish_failed"))).toBe("Publish failed");
+    expect(attemptLabel(attempt("submitted"))).toBe("Submitted");
+    expect(attemptLabel(attempt("reopened"))).toBe("Reopened");
+    expect(attemptLabel(attempt("edited"))).toBe("Edited");
   });
 
   it("writes a moment in Hong Kong time, and nothing for none", () => {

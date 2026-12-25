@@ -1,5 +1,5 @@
-// A report's publish History (components/report/PublishHistory.tsx, owner's H1 2026-11-19): every
-// publish attempt under the report, newest first - a card per attempt on a phone, a table from
+// A report's History (components/report/PublishHistory.tsx, owner's H1 2026-11-19): every publish
+// attempt, and since the 2026-12-21 check every submit, reopen and edit, under the report, newest first - a card per attempt on a phone, a table from
 // 768px; a failure's issues marked Fixed or To fix (never colour alone); read only when opened.
 
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -68,14 +68,14 @@ describe("the History section", () => {
     await userEvent.click(screen.getByRole("button", { name: "History" }));
 
     expect(fetchMock).toHaveBeenCalledWith("/reports/r-1/history");
-    expect(await screen.findByRole("table", { name: "Publish attempts" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Report history" })).toBeInTheDocument();
   });
 
   it("draws a card per attempt on a phone: when, who and the pill, then the issues", async () => {
     fetchMock.mockResolvedValue(ANSWER);
     await openSection();
 
-    const list = await screen.findByRole("list", { name: "Publish attempts" });
+    const list = await screen.findByRole("list", { name: "Report history" });
     expect(list).toHaveClass("md:hidden");
     const cards = Array.from(list.children) as HTMLElement[];
     expect(cards).toHaveLength(3);
@@ -90,7 +90,7 @@ describe("the History section", () => {
     fetchMock.mockResolvedValue(ANSWER);
     await openSection();
 
-    const table = await screen.findByRole("table", { name: "Publish attempts" });
+    const table = await screen.findByRole("table", { name: "Report history" });
     expect(table).toHaveClass("hidden", "md:table");
     expect(
       within(table)
@@ -111,7 +111,7 @@ describe("the History section", () => {
     fetchMock.mockResolvedValue(ANSWER);
     await openSection();
 
-    const table = await screen.findByRole("table", { name: "Publish attempts" });
+    const table = await screen.findByRole("table", { name: "Report history" });
     const fixed = within(table).getByText("Acme isn't a Xero contact.").closest("li")!;
     expect(fixed).toHaveTextContent("Fixed");
     expect(fixed).toHaveTextContent("check_circle");
@@ -124,13 +124,49 @@ describe("the History section", () => {
     expect(older).not.toHaveTextContent("To fix");
   });
 
-  it("says when nothing has been sent to Xero yet", async () => {
+  it("lists submits, reopens and edits beside the publishes, an edit with what changed", async () => {
+    fetchMock.mockResolvedValue({
+      history: [
+        {
+          at: "2026-11-20T11:00:00+08:00",
+          user_name: "Olive Owner",
+          action: "edited",
+          details: [{ text: "Difference reason changed", resolved: null }],
+        },
+        { at: "2026-11-20T10:00:00+08:00", user_name: "Sam Lee", action: "submitted", details: [] },
+        { at: "2026-11-20T09:00:00+08:00", user_name: "Sam Lee", action: "reopened", details: [] },
+      ],
+    } satisfies Answer);
+    await openSection();
+
+    const table = await screen.findByRole("table", { name: "Report history" });
+    const rows = within(table).getAllByRole("row").slice(1);
+    expect(rows.map((r) => within(r).getAllByRole("cell")[2].textContent)).toEqual([
+      "Edited",
+      "Submitted",
+      "Reopened",
+    ]);
+    expect(within(rows[0]).getByText("Edited")).toHaveClass("text-status-warning-ink");
+    expect(within(rows[1]).getByText("Submitted")).toHaveClass("text-status-info-ink");
+    expect(within(rows[2]).getByText("Reopened")).toHaveClass("text-status-neutral-ink");
+    const edit = within(rows[0]).getByText("Difference reason changed").closest("li")!;
+    expect(edit).not.toHaveTextContent("Fixed");
+    expect(edit).not.toHaveTextContent("To fix");
+    expect(within(rows[1]).getAllByRole("cell")[3]).toHaveTextContent("-");
+    const cards = Array.from(
+      screen.getByRole("list", { name: "Report history" }).children,
+    ) as HTMLElement[];
+    expect(cards[1]).toHaveTextContent("Sam Lee");
+    expect(within(cards[1]).getByText("Submitted")).toBeInTheDocument();
+  });
+
+  it("says when nothing has happened to the report yet", async () => {
     fetchMock.mockResolvedValue({ history: [] });
     await openSection();
 
     expect(
       await screen.findByText(
-        "This report hasn't been sent to Xero yet. Each publish will show here, with any issues.",
+        "Nothing has happened to this report yet. Each submit, edit and publish will show here.",
       ),
     ).toBeInTheDocument();
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
@@ -144,7 +180,7 @@ describe("the History section", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Hmm, I couldn't find that report.");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(await screen.findByRole("table", { name: "Publish attempts" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Report history" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -159,6 +195,6 @@ describe("the History section", () => {
     );
     expect(document.getElementById("history")).not.toBeNull();
     await waitFor(() => expect(Element.prototype.scrollIntoView).toHaveBeenCalled());
-    expect(await screen.findByRole("table", { name: "Publish attempts" })).toBeInTheDocument();
+    expect(await screen.findByRole("table", { name: "Report history" })).toBeInTheDocument();
   });
 });

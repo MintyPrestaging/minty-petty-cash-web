@@ -14,7 +14,7 @@ import {
 
 const UNREACHABLE = "We couldn't reach Petty Cash. Check your connection, then try again.";
 const EMPTY =
-  "This report hasn't been sent to Xero yet. Each publish will show here, with any issues.";
+  "Nothing has happened to this report yet. Each submit, edit and publish will show here.";
 
 type Load =
   | { kind: "loading" }
@@ -25,16 +25,25 @@ const PILL = "inline-flex shrink-0 whitespace-nowrap rounded-full px-2 py-1 text
 /** Material Symbols' own sheet sets every glyph to 24px, unlayered: a size here needs the style. */
 const GLYPH = { fontSize: "1.125rem", lineHeight: 1 } as const;
 
+/** Each pill in the report badge's tones: a reopen reads as a draft, an edit as Updated. */
+const PILL_TONE = {
+  Submitted: BADGE_TONE.Submitted,
+  Reopened: BADGE_TONE.Draft,
+  Edited: BADGE_TONE.Updated,
+  Published: BADGE_TONE.Published,
+  "Publish failed": BADGE_TONE["Publish failed"],
+} as const;
+
 function Pill({ attempt }: { attempt: PublishAttempt }) {
   const label = attemptLabel(attempt);
-  const tone = BADGE_TONE[label];
+  const tone = PILL_TONE[label];
   return <span className={`${PILL} ${tone.bg} ${tone.ink}`}>{label}</span>;
 }
 
 /**
- * A failure's issues, one a line: fixed since (the re-check of the newest failed attempt) with a
+ * A failure's issues or an edit's sentence, one a line: fixed since (the re-check of the newest failed attempt) with a
  * tick and "Fixed", still open with the danger mark and "To fix", an older attempt's (not checked
- * again) as they were. Never colour alone: each mark carries its word.
+ * again) and an edit's sentence as they are. Never colour alone: each mark carries its word.
  */
 function Details({ attempt }: { attempt: PublishAttempt }) {
   if (attempt.details.length === 0) return <span className="text-flask-gray-500">-</span>;
@@ -86,10 +95,11 @@ function Details({ attempt }: { attempt: PublishAttempt }) {
 }
 
 /**
- * A report's publish History (owner's H1, 2026-11-19), modelled on Xero's History & Notes: under
- * the report on its view, a collapsible section with one entry per publish attempt, newest first -
- * Date (Hong Kong time), User, Action (Published / Publish failed) and Details (a failure's issues).
- * No notes for now. A card per attempt on a phone; from 768px a table.
+ * A report's History (owner's H1, 2026-11-19), modelled on Xero's History & Notes: under the report
+ * on its view, a collapsible section with one entry per publish attempt and, since the 2026-12-21
+ * check, per submit, reopen and edit, newest first - Date (Hong Kong time), User, Action (Submitted
+ * / Reopened / Edited / Published / Publish failed) and Details (a failure's issues, an edit's
+ * sentence). No notes for now. A card per entry on a phone; from 768px a table.
  *
  * It reads `GET /reports/<id>/history` (petty-cash-api) only when opened, since the newest failure's
  * issues are checked against Xero. Report history's ⓘ beside "Publish failed" links here
@@ -172,8 +182,8 @@ export function PublishHistory({ reportId }: { reportId: string }) {
           <p className="text-flask-gray-500">{EMPTY}</p>
         ) : (
           <>
-            {/* A phone: a card per attempt - when, who and the pill, then the issues. */}
-            <ul className="space-y-3 md:hidden" aria-label="Publish attempts">
+            {/* A phone: a card per entry - when, who and the pill, then the details. */}
+            <ul className="space-y-3 md:hidden" aria-label="Report history">
               {load.history.map((attempt, i) => (
                 <li key={i} className="rounded-flask-xl border border-flask-gray-200 p-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
@@ -195,7 +205,7 @@ export function PublishHistory({ reportId }: { reportId: string }) {
             </ul>
             {/* From 768px: Xero's table - Date, User, Action, Details. */}
             <table className="hidden w-full table-fixed border-collapse text-left md:table">
-              <caption className="sr-only">Publish attempts</caption>
+              <caption className="sr-only">Report history</caption>
               <thead>
                 <tr className="border-b border-flask-gray-200 text-xs font-semibold text-flask-gray-600">
                   <th scope="col" className="w-36 py-2 pr-3">

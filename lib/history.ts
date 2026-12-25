@@ -239,18 +239,20 @@ export function hkStamp(when: string | null): string {
 }
 
 /**
- * One publish attempt on a report's History (`GET /reports/<id>/history`, petty-cash-api; owner's
- * H1, 2026-11-19). `resolved` is the re-check of the newest failed attempt (true fixed, false still
- * open); null on an older attempt, which is not checked again.
+ * One entry on a report's History (`GET /reports/<id>/history`, petty-cash-api; owner's H1,
+ * 2026-11-19): a publish attempt and, since the 2026-12-21 check, a submit, a reopen or an edit
+ * (Edit Details, the deposit corrected from the next day). `details`: a failure's issues, an edit's
+ * sentence. `resolved` is the re-check of the newest failed attempt (true fixed, false still open);
+ * null on an older attempt, which is not checked again, and on an edit.
  */
 export type PublishAttempt = {
   at: string | null;
   user_name: string | null;
-  action: "published" | "publish_failed";
+  action: "submitted" | "reopened" | "edited" | "published" | "publish_failed";
   details: { text: string; resolved: boolean | null }[];
 };
 
-/** `GET /reports/<id>/history`: every publish attempt, newest first. */
+/** `GET /reports/<id>/history`: every entry, newest first. */
 export type PublishHistory = { history: PublishAttempt[] };
 
 /** The History section's anchor on a report's view: report history's ⓘ opens it there. */
@@ -261,9 +263,22 @@ export function reportHistoryHref(entityId: string, entityName: string, reportId
   return `${reportHref(entityId, entityName, reportId, "summary")}#${HISTORY_ANCHOR}`;
 }
 
-/** The attempt's pill: Published (success) or Publish failed (danger), as the report's badge. */
-export function attemptLabel(attempt: PublishAttempt): "Published" | "Publish failed" {
-  return attempt.action === "published" ? "Published" : "Publish failed";
+/** The entry's pill: what happened, in the report's badge words (the tones: `PublishHistory.tsx`). */
+export function attemptLabel(
+  attempt: PublishAttempt,
+): "Submitted" | "Reopened" | "Edited" | "Published" | "Publish failed" {
+  switch (attempt.action) {
+    case "submitted":
+      return "Submitted";
+    case "reopened":
+      return "Reopened";
+    case "edited":
+      return "Edited";
+    case "published":
+      return "Published";
+    default:
+      return "Publish failed";
+  }
 }
 
 /**
