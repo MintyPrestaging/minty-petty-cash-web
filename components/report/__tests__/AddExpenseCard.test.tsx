@@ -1567,5 +1567,9 @@ describe("a line on a supplier archived in Xero", () => {
         "Cash Memo is archived in Xero. Restore it in Xero, or pick another contact, then publish again.",
       ),
     ).toBeInTheDocument();
+    // red-edged as Payment Request's Supplier (TESTING's finding 2, 2026-12-29), the sentence tied to it
+    const field = document.getElementById("expense_contact")!;
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(field.getAttribute("aria-describedby")).toContain("expense_contact_archived");
   });
 });

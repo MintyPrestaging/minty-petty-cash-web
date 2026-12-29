@@ -809,9 +809,15 @@ export function AddExpenseCard(props: AddExpenseProps) {
             }
             placeholder="Select a contact"
             text={supplierText}
-            invalid={invalid("supplier")}
+            // red-edged too while it is a supplier archived in Xero (TESTING, 2026-12-29), as Payment Request
+            invalid={invalid("supplier") || !!archivedNote}
             className={suggested("supplier")}
-            describedBy={describedBy("supplier", "expense_contact", missingId("supplier"))}
+            describedBy={describedBy(
+              "supplier",
+              "expense_contact",
+              missingId("supplier"),
+              archivedNote ? "expense_contact_archived" : null,
+            )}
             onText={(text) => {
               change("supplier", {
                 supplierText: text,
