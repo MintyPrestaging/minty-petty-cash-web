@@ -39,14 +39,14 @@ describe("a 401 whose sign-in has ended", () => {
   });
 
   it("reads the reason off a 401's body", () => {
-    expect(isSessionExpired({ error: "unauthorized", reason: "session_expired" })).toBe(true);
-    expect(isSessionExpired({ error: "unauthorized" })).toBe(false);
+    expect(isSessionExpired({ error: "Unauthorized", reason: "session_expired" })).toBe(true);
+    expect(isSessionExpired({ error: "Unauthorized" })).toBe(false);
     expect(isSessionExpired(null)).toBe(false);
   });
 
   it("says so once for calls failing together, with the way back to this page", async () => {
     fetchMock.mockImplementation(async () =>
-      answer(401, { error: "unauthorized", reason: "session_expired" }),
+      answer(401, { error: "Unauthorized", reason: "session_expired" }),
     );
 
     const results = await Promise.allSettled([
@@ -72,7 +72,7 @@ describe("a 401 whose sign-in has ended", () => {
   });
 
   it("a 401 without the reason still renews quietly", async () => {
-    fetchMock.mockResolvedValueOnce(answer(401, { error: "unauthorized" }));
+    fetchMock.mockResolvedValueOnce(answer(401, { error: "Unauthorized" }));
 
     await expect(pettyCashFetch("/home")).rejects.toBeInstanceOf(ApiError);
 

@@ -101,7 +101,7 @@ describe("pettyCashFetch", () => {
 
   it("answers a 401 by going back through Flask for this company", async () => {
     setAuth("tok", ENTITY, "n");
-    fetchMock.mockResolvedValue(answer(401, { error: "unauthorized" }));
+    fetchMock.mockResolvedValue(answer(401, { error: "Unauthorized" }));
     await expect(pettyCashFetch("")).rejects.toMatchObject({ status: 401 });
     expect(new URL(go.mock.calls[0][0]).searchParams.get("entity_id")).toBe(ENTITY);
   });
