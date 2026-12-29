@@ -673,6 +673,37 @@ test("History: a report edited after a publish is badged so, and Publish warns i
   expect(sent.publish).toEqual([]);
 });
 
+test("Submitted: on a phone the pop-up's buttons stack full width and Republish all has room", async ({
+  page,
+}) => {
+  // TESTING, 2026-12-29: at 360 "Republish all" filled its button edge to edge (112px of text in a
+  // 114px button, no padding). The question card now does on a phone what minty-web's does: less
+  // padding, the two buttons stacked, the action on top.
+  await page.setViewportSize({ width: 360, height: 800 });
+  await openSubmitted(page, {
+    statuses: [
+      status("failed", {
+        reasons: [{ text: "Account 400 is archived in Xero.", resolved: false }],
+      }),
+    ],
+  });
+  await page.getByRole("button", { name: "Publish to Xero" }).click();
+  const partial = page.getByRole("dialog", { name: "Some entries couldn't be published" });
+  const republish = partial.getByRole("button", { name: "Republish all" });
+  const cancel = partial.getByRole("button", { name: "Cancel" });
+  await expect(republish).toBeVisible({ timeout: 10_000 });
+  const [r, c] = [(await republish.boundingBox())!, (await cancel.boundingBox())!];
+  expect(r.y, "the action on top").toBeLessThan(c.y);
+  expect(Math.abs(r.width - c.width), "both full width").toBeLessThan(2);
+  const text = await republish.evaluate((b) => {
+    const range = document.createRange();
+    range.selectNodeContents(b);
+    return range.getBoundingClientRect().width;
+  });
+  expect(r.width - text, "room either side of the label").toBeGreaterThanOrEqual(32);
+  await expectNoHorizontalScroll(page);
+});
+
 test("History: a partial publish says its reasons in a pop-up and the list is read again", async ({
   page,
 }) => {

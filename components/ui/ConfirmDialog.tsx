@@ -92,7 +92,7 @@ export function ConfirmDialog({
       labelledBy={titleId}
       busy={busy}
       onDismiss={dismiss}
-      className="max-w-[435px] rounded-[24px] border border-flask-white/40 bg-flask-white p-12 shadow-flask-dialog"
+      className="max-w-[435px] rounded-[24px] border border-flask-white/40 bg-flask-white p-12 max-[560px]:p-6 shadow-flask-dialog"
     >
       {/*
           The company sits in the TITLE's column, tight under the last line of it and no wider
@@ -145,16 +145,22 @@ export function ConfirmDialog({
           339px, so the row reaches back out by 9px a side and the two buttons share what is
           left - which lands them on 169px again, without pinning a width that a longer label
           ("Confirm Cancellation") could not wrap inside. One button on its own (`hideBack`) is
-          centred at the fixed 169px, as the design draws that case.
+          centred at the fixed 169px, as the design draws that case. On a phone the pair stacks,
+          the action on top, as minty-web's ConfirmDialog does (TESTING, 2026-12-29: at 360
+          "Republish all" filled its button edge to edge).
         */}
-      <div className={`mt-8 flex gap-5 ${hideBack ? "justify-center" : "-mx-[9px]"}`}>
+      <div
+        className={`mt-8 flex gap-5 max-[560px]:gap-3 ${
+          hideBack ? "justify-center" : "-mx-[9px] max-[560px]:mx-0 max-[560px]:flex-col-reverse"
+        }`}
+      >
         {!hideBack && (
           <button
             type="button"
             onClick={onBack}
             disabled={busy}
             data-tone={backTone}
-            className={`h-[66px] flex-1 rounded-[14px] border bg-flask-white text-lg leading-tight disabled:opacity-60 ${BACK_TONE[backTone]}`}
+            className={`h-[66px] flex-1 rounded-[14px] max-[560px]:h-14 max-[560px]:w-full max-[560px]:flex-none border bg-flask-white text-lg leading-tight disabled:opacity-60 ${BACK_TONE[backTone]}`}
           >
             {backLabel}
           </button>
@@ -165,7 +171,9 @@ export function ConfirmDialog({
             onClick={onConfirm}
             data-tone={confirmTone}
             className={`flex items-center justify-center text-center h-[66px] rounded-[14px] border border-transparent text-lg font-bold leading-tight hover:opacity-90 disabled:cursor-wait disabled:opacity-60 ${
-              hideBack ? "w-[169px]" : "flex-1"
+              hideBack
+                ? "w-[169px]"
+                : "flex-1 max-[560px]:h-14 max-[560px]:w-full max-[560px]:flex-none"
             } ${CONFIRM_TONE[confirmTone]}`}
           >
             {confirmLabel}
@@ -180,7 +188,9 @@ export function ConfirmDialog({
             // the transparent border matters: with `flex-1` the bordered button beside it would
             // otherwise end up 2px wider, both being basis-0 under border-box
             className={`h-[66px] rounded-[14px] border border-transparent text-lg font-bold leading-tight hover:opacity-90 disabled:cursor-wait disabled:opacity-60 ${
-              hideBack ? "w-[169px]" : "flex-1"
+              hideBack
+                ? "w-[169px]"
+                : "flex-1 max-[560px]:h-14 max-[560px]:w-full max-[560px]:flex-none"
             } ${CONFIRM_TONE[confirmTone]}`}
           >
             {confirmLabel}
