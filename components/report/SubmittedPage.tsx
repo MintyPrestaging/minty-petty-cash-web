@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { useToast } from "@/components/flask/Toasts";
 import { ClosingDoor } from "@/components/report/ClosingDoor";
+import { MissingReceipts } from "@/components/report/MissingReceipts";
 import { PartialPublishDialog, usePublish } from "@/components/report/Publish";
 import {
   AmberNote,
@@ -248,6 +249,16 @@ function Submitted({
             className="text-left"
             title={UPDATED_AFTER_PUBLISH.title}
             body={UPDATED_AFTER_PUBLISH.body}
+          />
+        ) : null}
+        {/* published, but some receipts didn't upload (2026-12-29, as Payment Request) */}
+        {outcome.xero.xero_integrated ? (
+          <MissingReceipts
+            key={`${outcome.xero.published_at}-${outcome.xero.publishing_status}`}
+            reportId={outcome.report_id}
+            canUpload={outcome.can_publish}
+            onDone={onPublished}
+            className=""
           />
         ) : null}
         {outcome.can_publish ? (

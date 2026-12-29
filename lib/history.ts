@@ -248,7 +248,8 @@ export function hkStamp(when: string | null): string {
 export type PublishAttempt = {
   at: string | null;
   user_name: string | null;
-  action: "submitted" | "reopened" | "edited" | "published" | "publish_failed";
+  /** `receipt_not_sent` (2026-12-29): a receipt Xero didn't take while the report published. */
+  action: "submitted" | "reopened" | "edited" | "published" | "publish_failed" | "receipt_not_sent";
   details: { text: string; resolved: boolean | null }[];
 };
 
@@ -266,8 +267,10 @@ export function reportHistoryHref(entityId: string, entityName: string, reportId
 /** The entry's pill: what happened, in the report's badge words (the tones: `PublishHistory.tsx`). */
 export function attemptLabel(
   attempt: PublishAttempt,
-): "Submitted" | "Reopened" | "Edited" | "Published" | "Publish failed" {
+): "Submitted" | "Reopened" | "Edited" | "Published" | "Publish failed" | "Receipt not sent" {
   switch (attempt.action) {
+    case "receipt_not_sent":
+      return "Receipt not sent";
     case "submitted":
       return "Submitted";
     case "reopened":

@@ -25,6 +25,7 @@ import {
   useUnsavedEdits,
   WithdrawalCard,
 } from "@/components/report/ReportEdits";
+import { MissingReceipts } from "@/components/report/MissingReceipts";
 import { PublishHistory } from "@/components/report/PublishHistory";
 import { ReportSummary } from "@/components/report/ReportSummary";
 import { ApiError, pettyCashFetch } from "@/lib/apiClient";
@@ -97,6 +98,10 @@ export function ReportView({
   const [report, setReport] = useState<DailyReport | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // a read after Upload again (2026-12-29): the notice follows what Xero now has
+  const [round, setRound] = useState(0);
+  const reread = useCallback(() => setRound((n) => n + 1), []);
+
   useEffect(() => {
     let live = true;
     pettyCashFetch<DailyReport>(`/reports/${encodeURIComponent(reportId)}`)
@@ -118,7 +123,7 @@ export function ReportView({
     return () => {
       live = false;
     };
-  }, [reportId, toast, router]);
+  }, [reportId, toast, router, round]);
 
   const companyName = auth?.entityName ?? "";
   if (!report || !auth) {
@@ -140,6 +145,7 @@ export function ReportView({
     <ReportViewBody
       report={report}
       onSaved={setReport}
+      onReread={reread}
       entityId={auth.entityId}
       entityName={auth.entityName}
       companyName={companyName}
@@ -151,6 +157,7 @@ export function ReportView({
 function ReportViewBody({
   report,
   onSaved,
+  onReread,
   entityId,
   entityName,
   companyName,
@@ -159,6 +166,8 @@ function ReportViewBody({
   report: DailyReport;
   /** An edit's answer: the whole Daily Report, drawn again. */
   onSaved: (report: DailyReport) => void;
+  /** Read the report again (after Upload again). */
+  onReread: () => void;
   entityId: string;
   entityName: string;
   companyName: string;
@@ -257,6 +266,13 @@ function ReportViewBody({
           body={UPDATED_AFTER_PUBLISH.body}
         />
       ) : null}
+      {/* published, but some receipts didn't upload: Upload again (2026-12-29, as Payment Request) */}
+      <MissingReceipts
+        reportId={report.report_id}
+        count={report.missing_receipts ?? 0}
+        canUpload={may.publish}
+        onDone={onReread}
+      />
       <ReportSummary
         code={report.currency_code}
         sales={summarySales(report.sales)}

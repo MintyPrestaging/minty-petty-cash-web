@@ -34,6 +34,9 @@ export type DailyReport = {
   updated_after_publish: boolean;
   /** Its entries are recorded for the company's Xero organisation: a delete takes them out (2026-11-17). */
   xero_removable: boolean;
+  /** Published, but these receipts didn't upload (2026-12-29): how many, and their attachment ids. */
+  missing_receipts?: number;
+  missing_receipt_ids?: string[];
   kpis: { total_sales: number; total_expenses: number; cash_position: number };
   sales: {
     /** Every method with an amount on the report - the cash row (`cash_sales`) among them. */

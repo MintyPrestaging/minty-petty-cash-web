@@ -32,6 +32,7 @@ const PILL_TONE = {
   Edited: BADGE_TONE.Updated,
   Published: BADGE_TONE.Published,
   "Publish failed": BADGE_TONE["Publish failed"],
+  "Receipt not sent": BADGE_TONE.Updated,
 } as const;
 
 function Pill({ attempt }: { attempt: PublishAttempt }) {

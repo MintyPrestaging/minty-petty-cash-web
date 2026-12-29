@@ -28,7 +28,53 @@ export type PublishingStatus = {
   was_published: boolean;
   published_at: string | null;
   reasons: { text: string; resolved: boolean }[];
+  /** A published report's receipts that didn't upload (2026-12-29); absent from an older API. */
+  missing_receipts?: number;
+  missing_receipt_ids?: string[];
 };
+
+/**
+ * Receipts that didn't upload while the report published (2026-12-29, the user: "Match Payment
+ * Request", whose bill reads "Published, but 1 attachment didn't upload to Xero.").
+ */
+export function receiptsNotUploadedTitle(count: number): string {
+  return `Published, but ${count === 1 ? "1 receipt" : `${count} receipts`} didn't upload to Xero.`;
+}
+
+/** What Upload again says once it has run: every receipt in Xero, or how many are still not. */
+export function uploadAgainOutcome(left: number): {
+  message: string;
+  tone: "success" | "error";
+} {
+  if (left <= 0) return { message: "Every receipt is in Xero now.", tone: "success" };
+  return {
+    message: `${left === 1 ? "1 receipt" : `${left} receipts`} still didn't upload. Try again in a minute.`,
+    tone: "error",
+  };
+}
+
+/**
+ * Upload again: `POST /reports/<id>/receipts/upload-again` (202), then the publish status every
+ * `POLL_MS` until the report is no longer `publishing` (at most `MAX_POLLS` times). Answers how many
+ * receipts are still not in Xero; a refusal throws its `ApiError` (the API's sentence).
+ */
+export async function uploadReceiptsAgain(
+  reportId: string,
+  opts: { fetcher?: typeof pettyCashFetch; pause?: (ms: number) => Promise<void> } = {},
+): Promise<number> {
+  const fetcher = opts.fetcher ?? pettyCashFetch;
+  const pause = opts.pause ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  const path = `/reports/${encodeURIComponent(reportId)}`;
+  const started = await fetcher<{ missing_receipts: number }>(`${path}/receipts/upload-again`, {
+    method: "POST",
+  });
+  for (let polls = 0; polls < MAX_POLLS; polls += 1) {
+    await pause(POLL_MS);
+    const status = await fetcher<PublishingStatus>(`${path}/publishing-status`);
+    if (status.publishing_status !== "publishing") return status.missing_receipts ?? 0;
+  }
+  return started.missing_receipts;
+}
 
 /**
  * A contact the report uses that was archived in Minty, and that the publish brought back before
