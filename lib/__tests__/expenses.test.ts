@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  archivedInXeroNote,
   detailRows,
   lineEdits,
   missingFields,
@@ -241,5 +242,23 @@ describe("lineEdits (Edit Expense on a draft line)", () => {
       supplier_id: wellcome.id,
       account_id: general.id,
     });
+  });
+});
+
+// Tonari's "Cash Memo" (the user, 2026-12-29): a line on a supplier archived in Xero says so before
+// publish, until another supplier is picked.
+describe("archivedInXeroNote", () => {
+  const memo = { id: "con-9", name: "Cash Memo", archived_in_xero: true };
+  const said =
+    "Cash Memo is archived in Xero. Restore it in Xero, or pick another contact, then publish again.";
+
+  it("names the saved supplier while it is still the one picked", () => {
+    expect(archivedInXeroNote(memo, "con-9")).toBe(said);
+  });
+
+  it("says nothing once another is picked, or for a supplier the API doesn't mark", () => {
+    expect(archivedInXeroNote(memo, "con-2")).toBeNull();
+    expect(archivedInXeroNote({ id: "con-9", name: "Cash Memo" }, "con-9")).toBeNull();
+    expect(archivedInXeroNote(null, "")).toBeNull();
   });
 });

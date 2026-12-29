@@ -66,6 +66,7 @@ import {
   type SuggestedField,
 } from "@/lib/expenseAi";
 import {
+  archivedInXeroNote,
   lineEdits,
   missingFields,
   newContactProblem,
@@ -223,6 +224,8 @@ export function AddExpenseCard(props: AddExpenseProps) {
     entryState(start ? start.values : line ? lineValues(line) : undefined),
   );
   const { amount, description, supplierText, supplier, accountText, account } = entry.values;
+  // editing a line on a supplier Xero archived, until another is picked (the user, 2026-12-29)
+  const archivedNote = archivedInXeroNote(line?.supplier, supplier?.id);
   // the receipt's supplier the company lacks, added by the API when the line is saved (2026-11-23)
   const newSupplier = readSupplier(entry.values);
   const change = (field: SuggestedField, patch: Partial<EntryValues>) =>
@@ -842,6 +845,9 @@ export function AddExpenseCard(props: AddExpenseProps) {
             }}
           />
           {missingLine("supplier")}
+          {archivedNote ? (
+            <FieldMessage id="expense_contact_archived">{archivedNote}</FieldMessage>
+          ) : null}
           {readerExtras("supplier", "expense_contact")}
         </div>
       ) : (

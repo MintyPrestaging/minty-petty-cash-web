@@ -10,7 +10,26 @@ import type { ReaderStatus } from "@minty/shared/reader";
 import { parseMoney } from "@/lib/currencyInput";
 import type { OpeningPage } from "@/lib/opening";
 
-export type Supplier = { id: string; name: string };
+export type Supplier = {
+  id: string;
+  name: string;
+  /** A line's supplier Xero archived (its Xero copy reads ARCHIVED): change it before publish (the
+   * user, 2026-12-29). Only on a line's supplier, and only when true. */
+  archived_in_xero?: boolean;
+};
+
+/**
+ * The sentence for a line still on a supplier archived in Xero (Tonari's "Cash Memo", the user
+ * 2026-12-29): `saved` is the line's supplier as the API sent it, `pickedId` the one chosen now -
+ * picking another clears it. Null when there is nothing to say. Its publish would be refused.
+ */
+export function archivedInXeroNote(
+  saved: Supplier | null | undefined,
+  pickedId: string | null | undefined,
+): string | null {
+  if (!saved?.archived_in_xero || pickedId !== saved.id) return null;
+  return `${saved.name} is archived in Xero. Restore it in Xero, or pick another contact, then publish again.`;
+}
 export type Account = { id: string; code: string; name: string };
 export type Receipt = { id: string; name: string; mime_type: string | null };
 

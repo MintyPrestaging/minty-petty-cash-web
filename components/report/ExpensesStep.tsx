@@ -21,7 +21,13 @@ import { ApiError, pettyCashFetch } from "@/lib/apiClient";
 import { pettyCashHome } from "@/lib/companyPages";
 import { currentDraftScope } from "@/lib/draftScope";
 import { EMPTY_VALUES, type EntryValues } from "@/lib/expenseAi";
-import { detailRows, type ExpenseLine, type ExpensesPage, type Supplier } from "@/lib/expenses";
+import {
+  archivedInXeroNote,
+  detailRows,
+  type ExpenseLine,
+  type ExpensesPage,
+  type Supplier,
+} from "@/lib/expenses";
 import {
   AttachmentFullScreenViewer,
   PreviewBlock,
@@ -510,6 +516,8 @@ export function ExpenseRow({
   onEdit?: () => void;
   onDelete?: () => void;
 }) {
+  // a supplier Xero archived: said before publish (the user, 2026-12-29)
+  const archivedNote = archivedInXeroNote(line.supplier, line.supplier?.id);
   return (
     <div
       role="button"
@@ -532,6 +540,9 @@ export function ExpenseRow({
           </p>
           {line.supplier?.name ? (
             <p className="mt-1 break-words text-sm text-flask-gray-700">{line.supplier.name}</p>
+          ) : null}
+          {archivedNote ? (
+            <p className="mt-1 break-words text-sm text-flask-danger-ink">{archivedNote}</p>
           ) : null}
           {line.description ? (
             <p className="mt-1 break-words text-sm text-flask-gray-500">{line.description}</p>

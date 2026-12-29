@@ -22,6 +22,7 @@ import { FieldMessage } from "@/components/report/ReportChrome";
 import { ApiError, pettyCashFetch } from "@/lib/apiClient";
 import { CONFIRM_DUPLICATE, duplicatesOf, type DuplicateWarning } from "@/lib/duplicates";
 import {
+  archivedInXeroNote,
   RECEIPT_ACCEPT,
   RECEIPT_FORMATS,
   RECEIPT_MISSING,
@@ -480,7 +481,8 @@ export function LineEditor({
   const say = (field: LineField) => (refused?.field === field ? refused.message : null);
   const descriptionMessage = say("description") ?? descriptionProblem(description);
   const receiptMessage = say("receipt") ?? receiptRefused;
-  const supplierMessage = say("supplier");
+  // the line's supplier archived in Xero, until another is picked (the user, 2026-12-29)
+  const supplierMessage = say("supplier") ?? archivedInXeroNote(line.supplier, supplierId);
   const accountMessage = say("account");
   const formMessage = say("form");
 

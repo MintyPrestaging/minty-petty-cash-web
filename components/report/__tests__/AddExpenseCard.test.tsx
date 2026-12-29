@@ -1546,3 +1546,26 @@ describe("the upload box", () => {
     expect(opened).toHaveBeenCalledTimes(1);
   });
 });
+
+// Tonari's "Cash Memo" (the user, 2026-12-29): editing a line on a supplier archived in Xero says so
+// under the supplier; the line still saves (its publish would be refused).
+describe("a line on a supplier archived in Xero", () => {
+  it("says so under Suppliers while editing it", () => {
+    show({
+      line: {
+        id: "l1",
+        item: "Advertising",
+        amount: 35,
+        description: "Taxi",
+        supplier: { id: "con-9", name: "Cash Memo", archived_in_xero: true },
+        account: null,
+        receipts: [],
+      },
+    });
+    expect(
+      screen.getByText(
+        "Cash Memo is archived in Xero. Restore it in Xero, or pick another contact, then publish again.",
+      ),
+    ).toBeInTheDocument();
+  });
+});
