@@ -47,9 +47,9 @@ function row(over: Json = {}): Json {
     total_expenses: 128.5,
     submitted_by: "Tess",
     published_by: null,
-    submitted_at: "2026-10-13T12:05:00+00:00",
+    submitted_at: "2026-10-13T20:05:00+08:00",
     published_at: null,
-    created_at: "2026-10-13T01:30:00+00:00",
+    created_at: "2026-10-13T09:30:00+08:00",
     was_published: false,
     permissions: { edit: true, delete: true },
     ...over,
@@ -66,7 +66,7 @@ const ROWS = [
     status_tone: "success",
     total_sales: 0,
     total_expenses: 40,
-    published_at: "2026-10-11T16:30:00+00:00",
+    published_at: "2026-10-12T00:30:00+08:00",
     published_by: "Sam",
     was_published: true,
     permissions: { edit: false, delete: false },
@@ -92,6 +92,7 @@ function listAnswer(over: Json = {}): Json {
     latest_report_id: LATEST,
     currency_code: "HKD",
     can_publish: true,
+    today: "2026-10-14",
     ...over,
   };
 }
@@ -248,7 +249,7 @@ test("the header, the date filter and the list: each day, its figures, badge, ti
   await expect(published.getByText("SUN", { exact: true })).toBeVisible();
   await expect(published.getByText("-", { exact: true })).toBeVisible();
   await expect(published.getByText("Published", { exact: true })).toBeVisible();
-  // published: the time it went to Xero, in Hong Kong
+  // published: the time it went to Xero, on the company's clock as the API writes it
   await expect(published.getByText("12 Oct 2026 00:30")).toBeVisible();
   await expect(published.getByText("Submitted by Tess")).toBeVisible();
   await expect(published.getByText("Published by Sam")).toBeVisible();
@@ -953,7 +954,7 @@ test("an Updated row's (i) says what changed since the publish, on a tap and on 
     transaction_date: "2026-10-11",
     status_label: "Updated",
     status_tone: "warning",
-    published_at: "2026-10-11T16:30:00+00:00",
+    published_at: "2026-10-12T00:30:00+08:00",
     was_published: true,
     updated_after_publish: true,
     changes: {

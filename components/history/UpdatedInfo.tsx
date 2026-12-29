@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
-import { hkStamp, type HistoryChanges } from "@/lib/history";
+import { companyStamp, type HistoryChanges } from "@/lib/history";
 
 /**
  * Report History's Updated badge (i) (owner, 2026-12-07): a bubble saying what changed since the
@@ -101,7 +101,7 @@ export function UpdatedInfo({ changes, ink }: { changes: HistoryChanges; ink?: s
           {changes.items.length ? (
             <ul className="mt-2 space-y-2">
               {changes.items.map((change, i) => {
-                const who = [change.by, hkStamp(change.at)].filter(Boolean).join(", ");
+                const who = [change.by, companyStamp(change.at)].filter(Boolean).join(", ");
                 return (
                   <li key={i} className="break-words">
                     <span className="block">{change.text}</span>

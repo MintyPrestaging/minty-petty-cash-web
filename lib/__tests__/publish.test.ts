@@ -78,7 +78,7 @@ describe("Flask's words and rules", () => {
 
 describe("publishing again warns it was published before (owner, 2026-12-01)", () => {
   it("names when, in Hong Kong time", () => {
-    expect(republishedBefore("2026-11-28T07:04:00+00:00")).toBe(
+    expect(republishedBefore("2026-11-28T15:04:00+08:00")).toBe(
       "This report has already been published to Xero (on 28 Nov 2026 15:04). Publishing again updates its entries there.",
     );
   });

@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { WEEKDAY_HEADINGS, formatMonth, monthGrid, monthOf, shiftMonth } from "@/lib/dates";
 
-const TODAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong" });
-
 /** Flatpickr's arrows (its own SVGs). */
 const PREV =
   "M5.207 8.471l7.146 7.147-0.707 0.707-7.853-7.854 7.854-7.853 0.707 0.707-7.147 7.146z";
@@ -47,25 +45,31 @@ function Arrow({
  * Flask's range calendar on report history - Flatpickr (`mode: 'range'`), drawn here as the page
  * themed it, since this app carries no Flatpickr: one month on a phone, two side by side from
  * 640px stretched to the date fields, the range in teal with the days between in pale teal,
- * today ringed, and the footer's Clear and Search Report. A click picks the start, the next the
+ * the company's today ringed (`today`, from the report list - `GET /reports`; none until it has
+ * loaded, never the viewer's clock or Hong Kong's - the user, 2026-12-29), and the footer's Clear and Search Report. A click picks the start, the next the
  * end (in order), the next starts again. Escape or a click outside closes it, keeping the pick.
  */
 export function RangeCalendar({
   picked,
+  today,
   onPick,
   onClear,
   onSearch,
   onClose,
 }: {
   picked: string[];
+  today: string | null;
   onPick: (day: string) => void;
   onClear: () => void;
   onSearch: () => void;
   onClose: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const today = TODAY.format(new Date());
-  const [view, setView] = useState(() => monthOf(picked[0] ?? today));
+  const [view, setView] = useState(() => {
+    if (picked[0] ?? today) return monthOf(picked[0] ?? today ?? "");
+    const now = new Date(); // before the list says what today is: the month on this device
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
   const [two, setTwo] = useState(false);
 
   useEffect(() => {
@@ -162,7 +166,7 @@ export function RangeCalendar({
                   ? "border-flask-teal bg-flask-teal text-flask-on-primary hover:border-flask-teal-hover hover:bg-flask-teal-hover active:bg-flask-teal-pressed"
                   : between
                     ? "border-flask-range bg-flask-range text-flask-range-ink shadow-[-5px_0_0_var(--color-flask-range),5px_0_0_var(--color-flask-range)]"
-                    : `${iso === today ? "border-flask-selected-edge" : "border-transparent"} text-flask-calendar-ink hover:bg-flask-day-hover`;
+                    : `${today !== null && iso === today ? "border-flask-selected-edge" : "border-transparent"} text-flask-calendar-ink hover:bg-flask-day-hover`;
                 return (
                   <button
                     key={iso}

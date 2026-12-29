@@ -351,6 +351,7 @@ function HistoryBody({
           {calendar ? (
             <RangeCalendar
               picked={picked}
+              today={load.kind === "ready" ? load.page.today : null}
               onPick={(day) => setPicked((p) => pickDay(p, day))}
               onClear={clear}
               onSearch={search}

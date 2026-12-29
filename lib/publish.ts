@@ -10,7 +10,7 @@
  */
 
 import { ApiError, pettyCashFetch } from "@/lib/apiClient";
-import { hkStamp } from "@/lib/history";
+import { companyStamp } from "@/lib/history";
 
 /** Flask's interval and cap: every 2 s, 90 times. */
 export const POLL_MS = 2000;
@@ -162,11 +162,11 @@ export function refusedDetail(body: unknown): RefusedDetail {
 
 /**
  * Publishing again a report that has been in Xero (owner, 2026-12-01): it was published before,
- * when (Hong Kong time, as report history writes it), and what a publish does now - it updates the
+ * when (on the company's clock, as report history writes it), and what a publish does now - it updates the
  * entries it made (no duplicates, 2026-11-17). No time, or a bad one: the sentence without it.
  */
 export function republishedBefore(publishedAt: string | null): string {
-  const when = hkStamp(publishedAt);
+  const when = companyStamp(publishedAt);
   return `This report has already been published to Xero${when ? ` (on ${when})` : ""}. Publishing again updates its entries there.`;
 }
 

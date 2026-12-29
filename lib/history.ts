@@ -64,6 +64,8 @@ export type HistoryPage = {
   latest_report_id: string | null;
   currency_code: string | null;
   can_publish: boolean;
+  /** The company's today ("2026-12-29"), which the date filter's calendar rings. */
+  today: string;
 };
 
 /** The filters as the address has them, unparsed: a bad one goes to the API, whose 422 says why. */
@@ -204,19 +206,12 @@ export function historyBadge(
   return "Submitted";
 }
 
-const HK_STAMP = new Intl.DateTimeFormat("en-US", {
-  timeZone: "Asia/Hong_Kong",
-  day: "2-digit",
-  month: "short",
-  year: "numeric",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MOMENT = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/;
 
 /**
- * The time under the badge, Flask's "13 Oct 2026 20:05" in Hong Kong time, by Flask's rule: in
- * Xero, when it went there; submitted (a failed publish included), when it was submitted; else
+ * The time under the badge, Flask's "13 Oct 2026 20:05" on the company's clock, by Flask's rule:
+ * in Xero, when it went there; submitted (a failed publish included), when it was submitted; else
  * (a draft) when the day was started - which is also the fallback when either time is missing.
  */
 export function historyStamp(row: HistoryRow): string {
@@ -226,16 +221,20 @@ export function historyStamp(row: HistoryRow): string {
       : row.status === "submitted"
         ? (row.submitted_at ?? row.created_at)
         : row.created_at;
-  return hkStamp(when);
+  return companyStamp(when);
 }
 
-/** A moment as Flask's "13 Oct 2026 20:05" in Hong Kong time; "" for none or a bad one. */
-export function hkStamp(when: string | null): string {
+/**
+ * A moment as Flask's "13 Oct 2026 20:05" on the company's clock; "" for none or a bad one.
+ * petty-cash-api sends every time already on the company's clock, with its offset
+ * ("2026-12-29T03:07:00-05:00"), so the wall clock written there is the one shown - never the
+ * viewer's zone and never Hong Kong's (the user, 2026-12-29).
+ */
+export function companyStamp(when: string | null): string {
   if (!when) return "";
-  const moment = new Date(when);
-  if (Number.isNaN(moment.getTime())) return "";
-  const p = Object.fromEntries(HK_STAMP.formatToParts(moment).map((x) => [x.type, x.value]));
-  return `${p.day} ${p.month} ${p.year} ${p.hour}:${p.minute}`;
+  const m = MOMENT.exec(when);
+  if (!m || Number.isNaN(new Date(when).getTime())) return "";
+  return `${m[3]} ${MONTHS[Number(m[2]) - 1]} ${m[1]} ${m[4]}:${m[5]}`;
 }
 
 /**

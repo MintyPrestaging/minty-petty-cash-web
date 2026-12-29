@@ -16,7 +16,7 @@ import {
   historyPeople,
   historyQuery,
   historyStamp,
-  hkStamp,
+  companyStamp,
   pagerItems,
   pickDay,
   pickedRange,
@@ -40,9 +40,9 @@ const row = (over: Partial<HistoryRow> = {}): HistoryRow => ({
   total_expenses: 0,
   submitted_by: "Tess",
   published_by: null,
-  submitted_at: "2026-10-13T12:05:00+00:00",
+  submitted_at: "2026-10-13T20:05:00+08:00",
   published_at: null,
-  created_at: "2026-10-13T01:30:00+00:00",
+  created_at: "2026-10-13T09:30:00+08:00",
   was_published: false,
   updated_after_publish: false,
   xero_removable: false,
@@ -207,11 +207,11 @@ describe("a row, as Flask's original history draws it", () => {
     expect(historyBadge(row({ status_label: "Updated", status_tone: "warning" }))).toBe("Updated");
   });
 
-  it("stamps as Flask did, in Hong Kong: published, submitted, else when the day was started", () => {
+  it("stamps as Flask did, on the company's clock: published, submitted, else when the day was started", () => {
     expect(historyStamp(row())).toBe("13 Oct 2026 20:05");
     expect(
       historyStamp(
-        row({ status_label: "Published to Xero", published_at: "2026-10-13T16:30:00+00:00" }),
+        row({ status_label: "Published to Xero", published_at: "2026-10-14T00:30:00+08:00" }),
       ),
     ).toBe("14 Oct 2026 00:30");
     // a failed publish is still submitted: its submit time
@@ -304,9 +304,13 @@ describe("a report's publish History", () => {
     expect(attemptLabel(attempt("edited"))).toBe("Edited");
   });
 
-  it("writes a moment in Hong Kong time, and nothing for none", () => {
-    expect(hkStamp("2026-11-19T02:30:00+00:00")).toBe("19 Nov 2026 10:30");
-    expect(hkStamp(null)).toBe("");
-    expect(hkStamp("not a date")).toBe("");
+  it("writes a moment on the company's clock, as the API sends it, and nothing for none", () => {
+    expect(companyStamp("2026-11-19T10:30:00+08:00")).toBe("19 Nov 2026 10:30");
+    // a US company (TESTING, 2026-12-25: Xero Company of Friends read 16:07, Hong Kong's, for 03:07)
+    expect(companyStamp("2026-12-29T03:07:00-05:00")).toBe("29 Dec 2026 03:07");
+    // late in its evening is still its day, never Hong Kong's next one
+    expect(companyStamp("2026-12-29T23:30:00-05:00")).toBe("29 Dec 2026 23:30");
+    expect(companyStamp(null)).toBe("");
+    expect(companyStamp("not a date")).toBe("");
   });
 });

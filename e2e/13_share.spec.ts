@@ -68,9 +68,9 @@ function shared(over: Json = {}): Json {
       difference: { amount: -11, kind: "short", reason: "Paid a courier" },
     },
     closing_balance: 1160.5,
-    submitted_at: "2026-10-13T12:00:00+00:00",
+    submitted_at: "2026-10-13T20:00:00+08:00",
     submitted_by: "Tess",
-    expires_at: "2026-11-12T12:00:00+00:00",
+    expires_at: "2026-11-12T20:00:00+08:00",
     ...over,
   };
 }

@@ -7,7 +7,7 @@ import { ApiError, pettyCashFetch } from "@/lib/apiClient";
 import {
   attemptLabel,
   HISTORY_ANCHOR,
-  hkStamp,
+  companyStamp,
   type PublishAttempt,
   type PublishHistory as PublishHistoryAnswer,
 } from "@/lib/history";
@@ -98,7 +98,7 @@ function Details({ attempt }: { attempt: PublishAttempt }) {
 /**
  * A report's History (owner's H1, 2026-11-19), modelled on Xero's History & Notes: under the report
  * on its view, a collapsible section with one entry per publish attempt and, since the 2026-12-21
- * check, per submit, reopen and edit, newest first - Date (Hong Kong time), User, Action (Submitted
+ * check, per submit, reopen and edit, newest first - Date (the company's clock), User, Action (Submitted
  * / Reopened / Edited / Published / Publish failed) and Details (a failure's issues, an edit's
  * sentence). No notes for now. A card per entry on a phone; from 768px a table.
  *
@@ -190,7 +190,7 @@ export function PublishHistory({ reportId }: { reportId: string }) {
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-flask-gray-900">
-                        {hkStamp(attempt.at) || "-"}
+                        {companyStamp(attempt.at) || "-"}
                       </p>
                       <p className="break-words text-flask-gray-600">{attempt.user_name ?? "-"}</p>
                     </div>
@@ -226,7 +226,7 @@ export function PublishHistory({ reportId }: { reportId: string }) {
               <tbody>
                 {load.history.map((attempt, i) => (
                   <tr key={i} className="border-b border-flask-gray-100 align-top last:border-b-0">
-                    <td className="py-3 pr-3">{hkStamp(attempt.at) || "-"}</td>
+                    <td className="py-3 pr-3">{companyStamp(attempt.at) || "-"}</td>
                     <td className="break-words py-3 pr-3">{attempt.user_name ?? "-"}</td>
                     <td className="py-3 pr-3">
                       <Pill attempt={attempt} />

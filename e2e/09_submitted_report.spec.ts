@@ -21,7 +21,7 @@ const SHARE_PATH = "EPCS/13_Oct_2026/Ab3_-xYz0123456789abcdefghijklmn";
 const SHARE_ANSWER = {
   url: `http://localhost:5001/Minty_Report/${SHARE_PATH}/`,
   path: SHARE_PATH,
-  expires_at: "2026-11-12T12:00:00+00:00",
+  expires_at: "2026-11-12T20:00:00+08:00",
 };
 /** The link the modal shows: this app's own public page, on the page's origin. */
 const shareLink = (page: Page) => `${new URL(page.url()).origin}/share/${SHARE_PATH}`;
@@ -67,7 +67,7 @@ function reportAnswer(over: Json = {}): Json {
     status_label: "Submitted",
     status_tone: "info",
     is_latest: true,
-    submitted_at: "2026-10-13T12:00:00+00:00",
+    submitted_at: "2026-10-13T20:00:00+08:00",
     submitted_by: "Tess",
     published_at: null,
     publishing_status: "unpublished",
@@ -115,7 +115,7 @@ function outcomeAnswer(over: Json = {}): Json {
     company_name: NAME,
     status: "submitted",
     submitted: true,
-    submitted_at: "2026-10-13T12:00:00+00:00",
+    submitted_at: "2026-10-13T20:00:00+08:00",
     submitted_by: "Tess",
     cash_counted: 1160.5,
     difference: { amount: -11, kind: "short", has_reason: true },
@@ -317,7 +317,7 @@ test("Submitted: a report in Xero says so and offers Republish; no publish right
     outcome: outcomeAnswer({
       xero: {
         publishing_status: "completed",
-        published_at: "2026-10-13T13:00:00+00:00",
+        published_at: "2026-10-13T21:00:00+08:00",
         xero_integrated: true,
         was_published: true,
       },
@@ -550,9 +550,9 @@ const listWithTheReport = {
       total_expenses: 128.5,
       submitted_by: "Tess",
       published_by: null,
-      submitted_at: "2026-10-13T12:05:00+00:00",
+      submitted_at: "2026-10-13T20:05:00+08:00",
       published_at: null,
-      created_at: "2026-10-13T01:30:00+00:00",
+      created_at: "2026-10-13T09:30:00+08:00",
       was_published: false,
       permissions: { edit: false, delete: false },
     },
@@ -1411,7 +1411,7 @@ test("a report edited after a publish: its badge and note say so; a report in Xe
   await openView(page, {
     report: reportAnswer({
       publishing_status: "completed",
-      published_at: "2026-10-13T13:00:00+00:00",
+      published_at: "2026-10-13T21:00:00+08:00",
       xero_integrated: false,
       was_published: true,
       updated_after_publish: true,

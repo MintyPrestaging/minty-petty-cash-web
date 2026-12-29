@@ -38,7 +38,7 @@ type Xero = {
   updated_after_publish?: boolean;
 };
 
-/** The publish-again warning (owner, 2026-12-01): published before, and when in Hong Kong time. */
+/** The publish-again warning (owner, 2026-12-01): published before, and when on the company's clock. */
 const before = (when: string) =>
   `This report has already been published to Xero (on ${when}). Publishing again updates its entries there.`;
 const UPDATED_NOTE =
@@ -52,7 +52,7 @@ const NEVER: Xero = {
 };
 const IN_XERO: Xero = {
   publishing_status: "completed",
-  published_at: "2026-10-13T13:00:00+00:00",
+  published_at: "2026-10-13T21:00:00+08:00",
   xero_integrated: true,
   was_published: true,
 };
@@ -65,7 +65,7 @@ function outcome(xero: Xero, over: Json = {}): Json {
     company_name: NAME,
     status: "submitted",
     submitted: true,
-    submitted_at: "2026-10-13T12:00:00+00:00",
+    submitted_at: "2026-10-13T20:00:00+08:00",
     submitted_by: "Tess",
     cash_counted: 1160.5,
     difference: { amount: 0, kind: "none", has_reason: false },
@@ -107,9 +107,9 @@ function row(over: Json = {}): Json {
     total_sales: 1234.5,
     total_expenses: 128.5,
     submitted_by: "Tess",
-    submitted_at: "2026-10-13T12:05:00+00:00",
+    submitted_at: "2026-10-13T20:05:00+08:00",
     published_at: null,
-    created_at: "2026-10-13T01:30:00+00:00",
+    created_at: "2026-10-13T09:30:00+08:00",
     was_published: false,
     permissions: { edit: true, delete: true },
     ...over,
@@ -122,7 +122,7 @@ const ROWS = [
     id: PUBLISHED,
     transaction_date: "2026-10-11",
     status_label: "Published to Xero",
-    published_at: "2026-10-11T16:30:00+00:00",
+    published_at: "2026-10-12T00:30:00+08:00",
     was_published: true,
     permissions: { edit: false, delete: false },
   }),
@@ -498,7 +498,7 @@ test("Submitted: a report edited after a publish says so, reads Publish to Xero,
   const sent = await openSubmitted(page, {
     outcome: {
       publishing_status: "completed",
-      published_at: "2026-10-13T13:00:00+00:00",
+      published_at: "2026-10-13T21:00:00+08:00",
       xero_integrated: false,
       was_published: true,
       updated_after_publish: true,
@@ -658,7 +658,7 @@ test("History: a report edited after a publish is badged so, and Publish warns i
   const edited = row({
     status_label: "Updated",
     status_tone: "warning",
-    published_at: "2026-10-13T13:00:00+00:00",
+    published_at: "2026-10-13T21:00:00+08:00",
     was_published: true,
     updated_after_publish: true,
   });

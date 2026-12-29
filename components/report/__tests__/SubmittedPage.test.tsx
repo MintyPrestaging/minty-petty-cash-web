@@ -161,7 +161,7 @@ describe("Continue to next day report", () => {
 describe("a report edited after a publish (owner, 2026-12-01)", () => {
   const edited = {
     publishing_status: "completed",
-    published_at: "2026-11-28T07:04:00+00:00",
+    published_at: "2026-11-28T15:04:00+08:00",
     xero_integrated: false,
     was_published: true,
     updated_after_publish: true,

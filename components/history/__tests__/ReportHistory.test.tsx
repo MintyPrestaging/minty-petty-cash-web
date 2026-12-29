@@ -64,6 +64,7 @@ const PAGE: HistoryPage = {
   latest_report_id: "r-latest",
   currency_code: "HKD",
   can_publish: true,
+  today: "2026-11-18",
 };
 
 const show = async () => {
