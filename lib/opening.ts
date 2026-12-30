@@ -15,6 +15,8 @@ export type OpeningPage = {
     completed_sections: string[];
     xero_integrated: boolean;
     publishing_status: string | null;
+    /** Reopened from Xero: Cancel edit puts it back while nothing has changed (owner, 2026-12-29). Absent from an older API. */
+    reopened_published?: boolean;
   } | null;
   /**
    * The version the save carries back (owner's decisions doc R1/R2, 2026-11-19; `lib/stepConflict.ts`):

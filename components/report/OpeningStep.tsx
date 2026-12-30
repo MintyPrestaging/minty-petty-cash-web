@@ -13,6 +13,7 @@ import { useToast } from "@/components/flask/Toasts";
 import { useAlreadySaved } from "@/components/report/AlreadySavedDialog";
 import { reportVersion, useStepDraft } from "@/components/report/StepDraft";
 import { useStepLeave } from "@/components/report/StepLeave";
+import { CancelEdit } from "@/components/report/CancelEdit";
 import {
   FixNegativeBalanceModal,
   FixStepButton,
@@ -407,6 +408,7 @@ function OpeningForm({
               <span>Save &amp; Exit</span>
             </button>
           </div>
+          <CancelEdit draft={page.draft} entityId={entityId} entityName={entityName} />
         </div>
       </form>
     </PhoneCard>

@@ -10,6 +10,7 @@ import { PhoneCard } from "@/components/flask/PhoneCard";
 import { Stepper } from "@/components/flask/Stepper";
 import { useToast } from "@/components/flask/Toasts";
 import { useAlreadySaved } from "@/components/report/AlreadySavedDialog";
+import { CancelEdit } from "@/components/report/CancelEdit";
 import { LoadingOverlay, ReportBadge } from "@/components/report/ReportChrome";
 import { reportVersion, useStepDraft } from "@/components/report/StepDraft";
 import { useStepLeave } from "@/components/report/StepLeave";
@@ -324,6 +325,7 @@ function SalesForm({
               <span>Save &amp; Exit</span>
             </button>
           </div>
+          <CancelEdit draft={page.draft} entityId={entityId} entityName={entityName} />
         </div>
       </form>
     </PhoneCard>

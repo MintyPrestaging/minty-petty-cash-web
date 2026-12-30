@@ -15,6 +15,7 @@ import { QuestionDialog } from "@/components/ui/QuestionDialog";
 import { LeaveDialog } from "@/components/ui/LeaveDialog";
 import { AddExpenseCard } from "@/components/report/AddExpenseCard";
 import { receiptPreviewItem, useReceiptUrls } from "@/components/report/receiptPreview";
+import { CancelEdit } from "@/components/report/CancelEdit";
 import { LoadingOverlay, Modal, ReportBadge } from "@/components/report/ReportChrome";
 import { sentenceOf, toOpening, useBackToOpening } from "@/components/report/stepErrors";
 import { ApiError, pettyCashFetch } from "@/lib/apiClient";
@@ -482,6 +483,7 @@ function ExpensesForm({
               <span>Save &amp; Exit</span>
             </button>
           </div>
+          <CancelEdit draft={page.draft} entityId={entityId} entityName={entityName} />
         </>
       )}
     </PhoneCard>

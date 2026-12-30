@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { PhoneCard } from "@/components/flask/PhoneCard";
 import { Stepper } from "@/components/flask/Stepper";
 import { useToast } from "@/components/flask/Toasts";
+import { CancelEdit } from "@/components/report/CancelEdit";
 import {
   FixNegativeBalanceModal,
   FixStepButton,
@@ -347,6 +348,9 @@ function EndingSummary({
           {gate}
         </p>
       ) : null}
+      <div className="mt-2">
+        <CancelEdit draft={page.draft} entityId={entityId} entityName={entityName} />
+      </div>
     </PhoneCard>
   );
 }

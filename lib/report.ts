@@ -200,7 +200,7 @@ export const DELETED = "That report's deleted.";
  */
 export const EDIT_PUBLISHED = {
   title: "This report is in Xero.",
-  body: "Your changes reach Xero only when you publish the report again.",
+  body: "Your changes reach Xero only when you publish the report again. If you change nothing, it stays published.",
 } as const;
 
 /**
