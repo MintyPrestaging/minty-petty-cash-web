@@ -1573,3 +1573,68 @@ describe("a line on a supplier archived in Xero", () => {
     expect(field.getAttribute("aria-describedby")).toContain("expense_contact_archived");
   });
 });
+
+describe("New Contact's Create says what happened (Jayden, 2026-12-23: matching stays, the popup changes)", () => {
+  /** Types `typed`, adds it as a new contact, and the API answers `answer`. */
+  async function create(typed: string, answer: Record<string, unknown>) {
+    const sent: unknown[] = [];
+    fetchMock.mockImplementation(async (path, init) => {
+      if (path === "/suppliers") {
+        sent.push(init?.json);
+        return answer;
+      }
+      throw new Error(`unexpected ${path}`);
+    });
+    const props = show();
+    await userEvent.type(supplier(), typed);
+    await userEvent.click(
+      screen.getByRole("option", { name: `+ Add '${typed}' as a new contact` }),
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Create" }));
+    return { props, sent };
+  }
+
+  it("a new contact keeps the added message", async () => {
+    await create("Kee Wah", { id: "s-kee", name: "Kee Wah", how: "made" });
+    expect(await screen.findByText("That contact's added!")).toBeInTheDocument();
+    expect(supplier()).toHaveValue("Kee Wah");
+  });
+
+  it("an answer with no how keeps the added message too", async () => {
+    await create("Kee Wah", { id: "s-kee", name: "Kee Wah" });
+    expect(await screen.findByText("That contact's added!")).toBeInTheDocument();
+  });
+
+  it("a name the entity has already is selected and named, never 'added'", async () => {
+    const { props } = await create("_Forten Limited", {
+      id: "s-forten",
+      name: "Forten Limited",
+      how: "found",
+    });
+    expect(
+      await screen.findByText("You already have Forten Limited, so I've selected it for you."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("That contact's added!")).toBeNull();
+    expect(supplier()).toHaveValue("Forten Limited");
+    expect(props.onSupplierCreated).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "s-forten", name: "Forten Limited" }),
+    );
+  });
+
+  it("Xero's contact of the name is linked under Xero's name", async () => {
+    await create("7 Eleven", { id: "con-7", name: "7-ELEVEN", how: "xero" });
+    expect(
+      await screen.findByText(
+        "7-ELEVEN is already in Xero, so I've added it and selected it for you.",
+      ),
+    ).toBeInTheDocument();
+    expect(supplier()).toHaveValue("7-ELEVEN");
+  });
+
+  it("a deleted contact added again is back", async () => {
+    await create("Corner Bakery", { id: "s-cb", name: "Corner Bakery", how: "back" });
+    expect(
+      await screen.findByText("Corner Bakery is back, so I've selected it for you."),
+    ).toBeInTheDocument();
+  });
+});

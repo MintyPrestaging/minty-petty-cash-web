@@ -12,6 +12,7 @@ import {
   receiptProblem,
   searchAccounts,
   searchSuppliers,
+  supplierAddedMessage,
   type AddForm,
   type ExpenseLine,
 } from "@/lib/expenses";
@@ -260,5 +261,23 @@ describe("archivedInXeroNote", () => {
     expect(archivedInXeroNote(memo, "con-2")).toBeNull();
     expect(archivedInXeroNote({ id: "con-9", name: "Cash Memo" }, "con-9")).toBeNull();
     expect(archivedInXeroNote(null, "")).toBeNull();
+  });
+});
+
+describe("supplierAddedMessage (Jayden, 2026-12-23)", () => {
+  it("says added only when the contact was made", () => {
+    expect(supplierAddedMessage({ id: "1", name: "Kee Wah", how: "made" })).toBe(
+      "That contact's added!",
+    );
+    expect(supplierAddedMessage({ id: "1", name: "Kee Wah" })).toBe("That contact's added!");
+    expect(supplierAddedMessage({ id: "1", name: "Forten Limited", how: "found" })).toBe(
+      "You already have Forten Limited, so I've selected it for you.",
+    );
+    expect(supplierAddedMessage({ id: "1", name: "7-ELEVEN", how: "xero" })).toBe(
+      "7-ELEVEN is already in Xero, so I've added it and selected it for you.",
+    );
+    expect(supplierAddedMessage({ id: "1", name: "Corner Bakery", how: "back" })).toBe(
+      "Corner Bakery is back, so I've selected it for you.",
+    );
   });
 });

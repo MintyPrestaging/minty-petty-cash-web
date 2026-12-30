@@ -76,7 +76,9 @@ import {
   receiptProblem,
   searchAccounts,
   searchSuppliers,
+  supplierAddedMessage,
   type Account,
+  type AddedSupplier,
   type ExpenseLine,
   type RequiredField,
   type Supplier,
@@ -465,11 +467,15 @@ export function AddExpenseCard(props: AddExpenseProps) {
     }
     setBusy("Creating Contact...");
     try {
-      const made = await pettyCashFetch<Supplier>("/suppliers", { method: "POST", json: { name } });
+      const made = await pettyCashFetch<AddedSupplier>("/suppliers", {
+        method: "POST",
+        json: { name },
+      });
       onSupplierCreated(made);
       pickSupplier(made);
       setNewContact(null);
-      toast("That contact's added!", "success");
+      // never "added" when the name was the entity's already (Jayden, 2026-12-23)
+      toast(supplierAddedMessage(made), "success");
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return;
       toast(sentenceOf(err) ?? "I couldn't add that contact. Mind trying again?", "error");

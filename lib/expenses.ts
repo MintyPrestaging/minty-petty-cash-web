@@ -30,6 +30,27 @@ export function archivedInXeroNote(
   if (!saved?.archived_in_xero || pickedId !== saved.id) return null;
   return `${saved.name} is archived in Xero. Restore it in Xero, or pick another contact, then publish again.`;
 }
+/**
+ * `POST /suppliers`' answer: the supplier, and what the add did (Jayden, 2026-12-23: the name
+ * matching stays - "_Forten Limited" is "Forten Limited" - so the page never says "added" when
+ * nothing was made): `made` a new one, `found` one the entity has, `xero` Xero's contact of
+ * the name linked, `back` a deleted one brought back.
+ */
+export type AddedSupplier = Supplier & { how?: "made" | "found" | "xero" | "back" };
+
+/** The toast after New Contact's Create, by what the add did; the same sentences as Payment Request. */
+export function supplierAddedMessage(made: AddedSupplier): string {
+  switch (made.how) {
+    case "found":
+      return `You already have ${made.name}, so I've selected it for you.`;
+    case "xero":
+      return `${made.name} is already in Xero, so I've added it and selected it for you.`;
+    case "back":
+      return `${made.name} is back, so I've selected it for you.`;
+    default:
+      return "That contact's added!";
+  }
+}
 export type Account = { id: string; code: string; name: string };
 export type Receipt = { id: string; name: string; mime_type: string | null };
 
