@@ -325,6 +325,11 @@ test("Add checks the required fields, then sends the line with its receipt", asy
   );
 
   await page.getByRole("button", { name: "Cancel" }).click();
+  // a card holding input asks before Cancel drops it (the user, 2026-12-11)
+  await page
+    .getByRole("dialog", { name: "Leave without saving?" })
+    .getByRole("button", { name: "Discard changes" })
+    .click();
   await fillAdd(page);
   await expect(page.getByRole("textbox", { name: /Expense Amount/ })).toHaveValue("1,200.50");
   await page.getByRole("button", { name: "Add", exact: true }).click();
@@ -743,6 +748,9 @@ test("Edit Expense: a refusal says the server's sentence and keeps the card; Can
   await leave.getByRole("button", { name: "Go Back" }).click();
 
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  // Cancel on a changed card asks too (the user, 2026-12-11); Discard changes drops the edit
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "Discard changes" }).click();
   await expect(page.getByRole("heading", { name: "Edit Expense" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "General Expenses, HKD 1,200.50" })).toBeVisible();
   await expect(page.getByText("Milk and <b>tea</b>")).toBeVisible();
@@ -765,8 +773,11 @@ test("an add card holding typing asks before leaving; an empty one doesn't (owne
   await expect(page.getByRole("heading", { name: "Add New Expense" })).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Description" })).toHaveValue("Taxi");
 
-  // nothing typed: the card holds nothing to lose, so the stepper goes at once
+  // the typed card asks before Cancel drops it too (the user, 2026-12-11)
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(leave).toBeVisible();
+  await leave.getByRole("button", { name: "Discard changes" }).click();
+  // nothing typed: the card holds nothing to lose, so the stepper goes at once
   await page.getByRole("button", { name: "Add New Expense" }).click();
   await page.getByRole("link", { name: /^Sales/ }).click();
   await expect(leave).toHaveCount(0);
